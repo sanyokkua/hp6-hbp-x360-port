@@ -2,9 +2,9 @@
 # each file's header says to build it by hand: -O2 with assertions on, no
 # -march. Run them with ctest from the build folder. None needs game files;
 # write_watch_test and vmem_host_pages_test need the build's generated code
-# (ppc_config.h, generated from your own XEX): ppc-hp5/.
+# (ppc_config.h, generated from your own XEX): ppc-hp6/.
 set(ROOT ${CMAKE_CURRENT_SOURCE_DIR}/..)
-set(GAME_PPC ${ROOT}/ppc-hp5)
+set(GAME_PPC ${ROOT}/ppc-hp6)
 set(RT ${ROOT}/runtime)
 find_package(Threads REQUIRED)
 
@@ -238,7 +238,7 @@ sb_test(known_editions_test SOURCES ${RT}/install/manifest.cpp ARGS ${RT}/instal
 sb_test(gpu_wait_backoff_test)
 # The game's Smooth Motion stub defines every function game/hfr.h declares (a
 # Linux build of NFS: Carbon didn't link without it).
-sb_test(hfr_stub_test ARGS ${RT}/game/hfr.h ${RT}/game/hp5/game_stubs.cpp)
+sb_test(hfr_stub_test ARGS ${RT}/game/hfr.h ${RT}/game/hp6/game_stubs.cpp)
 sb_test(hfr_schedule_test)
 sb_test(hfr_grid_test)
 sb_test(guest_time_test SOURCES ${RT}/cpu/guest_time.cpp)
@@ -416,3 +416,8 @@ target_compile_options(vblank_lock_sim PRIVATE -O2 -UNDEBUG)
 # Frame Rate 30, Windows' late vblank wake-ups, and planted faults (about 40 s;
 # the 60 Hz tables, a minute and a half, by hand).
 add_test(NAME vblank_lock_sim_multiples COMMAND vblank_lock_sim --multiples)
+
+# The dispatcher hands a semaphore's or a synchronization event's signal to
+# the threads already waiting before a later one (kernel/wait_queue.h, header
+# only; Half-Blood Prince's render thread took its own release back).
+sb_test(dispatcher_fifo_test)
