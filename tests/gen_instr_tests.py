@@ -316,10 +316,41 @@ def prostreet_tests():
     write('vslo', tests, 'prostreet')
 
 
+def hbp_tests():
+    """Instructions Half-Blood Prince added (XenonRecomp patch 0015): vnor,
+    vnor128 (same code; written as a word, llvm-mc has no VMX128) and vsrb.
+    Its own random stream, as carbon_tests()."""
+    prng = random.Random(0x4B6)
+
+    def rvec():
+        return [prng.choice([0, 0xFFFFFFFF, 0x80808080, 0x7F7F7F7F]) if prng.random() < 0.3 else prng.getrandbits(32)
+                for _ in range(4)]
+
+    vnor = lambda a, b: [~(x | y) & 0xFFFFFFFF for x, y in zip(a, b)]
+    # vnor128 v3, v4, v5: VX128(5, 656) with every register below 32.
+    vnor128_word = (5 << 26) | (3 << 21) | (4 << 16) | (5 << 11) | 656
+    for name, model, insn in (('vnor', vnor, 'vnor v3, v4, v5'),
+                              ('vnor128', vnor, f'.long 0x{vnor128_word:08X}  # vnor128 v3, v4, v5'),
+                              ('vsrb', shift_op(1, 'sr'), 'vsrb v3, v4, v5')):
+        tests = []
+        for _ in range(8):
+            a, b = rvec(), rvec()
+            d = model(a, b)
+            tests.append(
+                f'  #_ REGISTER_IN v4 {vec(a)}\n'
+                f'  #_ REGISTER_IN v5 {vec(b)}\n'
+                f'  {insn}\n'
+                f'  blr\n'
+                f'  #_ REGISTER_OUT v3 {vec(d)}\n'
+                f'  #_ REGISTER_OUT v4 {vec(a)}\n'
+                f'  #_ REGISTER_OUT v5 {vec(b)}\n')
+        write(name, tests, 'hbp')
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
-        if f.startswith(('nfsmw_', 'carbon_', 'prostreet_')):
+        if f.startswith(('nfsmw_', 'carbon_', 'prostreet_', 'hbp_')):
             os.remove(os.path.join(OUT, f))
 
     for name, (model, size) in VECTOR_BINOPS.items():
@@ -445,8 +476,9 @@ def main():
 
     carbon_tests()
     prostreet_tests()
+    hbp_tests()
 
-    print('wrote', sorted(f for f in os.listdir(OUT) if f.startswith(('nfsmw_', 'carbon_', 'prostreet_'))))
+    print('wrote', sorted(f for f in os.listdir(OUT) if f.startswith(('nfsmw_', 'carbon_', 'prostreet_', 'hbp_'))))
 
 
 if __name__ == '__main__':

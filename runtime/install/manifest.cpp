@@ -6,7 +6,7 @@
 #include <iterator>
 
 // The game's disc (scripts/gen_install_manifest.py writes it).
-#define SB_MANIFEST_INC "manifest_hp5.inc"
+#define SB_MANIFEST_INC "manifest_hp6.inc"
 
 namespace install
 {
@@ -15,7 +15,7 @@ namespace install
         // One namespace per region: its files, then its MANIFEST_INFO.
 #define MANIFEST_INFO(version, titleId, count, bytes)
 #define MANIFEST_FILE(path, size, sha256) ManifestFile{ path, size, sha256 },
-        // One region: the USA release (manifest_hp5.inc).
+        // One region: the USA release (manifest_hp6.inc).
         namespace usa
         {
             constexpr ManifestFile s_files[] = {

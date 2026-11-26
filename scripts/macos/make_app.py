@@ -3,10 +3,10 @@
 #
 # make_app.py [build dir] [output dir] [--dmg] [--min-macos=<version>] [--test]:
 # SpeedBreaker.app for macOS (Apple silicon) from a build (default
-# build/main), in build/app ("Harry Potter and the Order of the Phoenix.app";
+# build/main), in build/app ("Harry Potter and the Half-Blood Prince.app";
 # its game, saves and settings are in ~/Library/Application Support/Harry
-# Potter and the Order of the Phoenix, user/paths.h):
-#   Contents/MacOS/hpootp            the game
+# Potter and the Half-Blood Prince, user/paths.h):
+#   Contents/MacOS/hphbp            the game
 #   Contents/Frameworks/             the libraries it links (SDL3, the Vulkan
 #                                    loader, glslang, SPIRV-Tools, and what
 #                                    they link), named @rpath/<file>, and
@@ -100,7 +100,7 @@ if TEST and DMG:
     raise SystemExit('make_app.py: --test and --dmg: a test app is never a download')
 BUILD = os.path.abspath(ARGS[0] if len(ARGS) > 0 else os.path.join(ROOT, 'build/main'))
 OUT = os.path.abspath(ARGS[1] if len(ARGS) > 1 else os.path.join(ROOT, 'build/app'))
-BIN = os.path.join(BUILD, 'runtime/hpootp')
+BIN = os.path.join(BUILD, 'runtime/hphbp')
 MOLTENVK = os.environ.get('MOLTENVK', '/opt/homebrew/opt/molten-vk/lib/libMoltenVK.dylib')
 # The MoltenVK the releases ship (v0.1.0 and on): the Vulkan driver, so another
 # version can change how the game runs and how fast. A `brew upgrade` must not
@@ -157,19 +157,19 @@ def cache_value(key):
 # Each game's app (SB_GAME, the top-level CMakeLists.txt): its name (the
 # bundle's, the displayed one and the menu bar's), bundle identifier, the
 # names of its dmg and symbols, its icon (in scripts/macos/), and its
-# trademark line. The program inside is Contents/MacOS/hpootp.
+# trademark line. The program inside is Contents/MacOS/hphbp.
 GAMES = {
-    'hp5': {'name': 'Harry Potter and the Order of the Phoenix', 'id': 'io.github.sanyokkua.hp5ootp',
-            'file': 'HP5-OotP',
-            'trademarks': 'Harry Potter and the Order of the Phoenix is a trademark of Warner Bros. Entertainment; '
+    'hp6': {'name': 'Harry Potter and the Half-Blood Prince', 'id': 'io.github.sanyokkua.hp6hbp',
+            'file': 'HP6-HBP',
+            'trademarks': 'Harry Potter and the Half-Blood Prince is a trademark of Warner Bros. Entertainment; '
                           'the game is Electronic Arts\'s'},
 }
 
 
 def game():
     """The build's game's app identity (GAMES), the --test one with --test. A build
-    from before SB_GAME is hp5's."""
-    key = cache_value('SB_GAME') or 'hp5'
+    from before SB_GAME is hp6's."""
+    key = cache_value('SB_GAME') or 'hp6'
     if key not in GAMES:
         raise SystemExit(f'make_app.py: {BUILD} is a build for SB_GAME={key}, which has no app here (GAMES)')
     g = dict(GAMES[key], game=key)
@@ -288,7 +288,7 @@ def copy_licenses(resources, libraries):
     for name in ('COPYING', 'NOTICE', 'THIRD_PARTY_NOTICES.md'):
         shutil.copy2(os.path.join(ROOT, name), licenses)
     shutil.copytree(os.path.join(ROOT, 'LICENSES'), os.path.join(licenses, 'LICENSES'))
-    lines = ['Harry Potter and the Order of the Phoenix for Mac, on the SpeedBreaker runtime, is free software',
+    lines = ['Harry Potter and the Half-Blood Prince for Mac, on the SpeedBreaker runtime, is free software',
              'under the GPL-3.0-or-later (COPYING, NOTICE). What it is built from and with, and each license,',
              'is in THIRD_PARTY_NOTICES.md and LICENSES/.', '',
              'The libraries in Contents/Frameworks, with their own license files here:']
@@ -543,7 +543,7 @@ def main():
     icd = os.path.join(resources, 'vulkan/icd.d')
     for d in (macos, frameworks, icd):
         os.makedirs(d)
-    exe = os.path.join(macos, 'hpootp')
+    exe = os.path.join(macos, 'hphbp')
     shutil.copy2(BIN, exe)
     # The full symbols for us, then the debug map out of the app's copy.
     symbols = os.path.join(OUT, 'symbols')
@@ -631,7 +631,7 @@ def main():
     with open(os.path.join(contents, 'Info.plist'), 'wb') as p:
         plistlib.dump({
             'CFBundleDevelopmentRegion': 'en',
-            'CFBundleExecutable': 'hpootp',
+            'CFBundleExecutable': 'hphbp',
             'CFBundleIconFile': 'AppIcon',
             'CFBundleIdentifier': g['id'],
             'CFBundleInfoDictionaryVersion': '6.0',

@@ -87,7 +87,7 @@ namespace settings
 
         // Gameplay Frame Rate: 30 is the game's own (two vblanks a picture in
         // its levels), 60 one. Its world steps 20 times a second either way
-        // and the pictures are drawn between the steps (game/hp5/frame_time.cpp).
+        // and the pictures are drawn between the steps (game/hp6/frame_time.cpp).
         constexpr EnumEntry kGameplayFrameRateEntries[] = {
             { 30, "30", "30 fps (original)" },
             { 60, "60", "60 fps" },

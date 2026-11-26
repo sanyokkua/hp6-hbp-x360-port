@@ -1,13 +1,13 @@
 // SpeedBreaker runtime. GPL-3.0-or-later (see COPYING).
 //
-// Harry Potter and the Order of the Phoenix: the game interface the engine
-// calls (game/*.h) that has no OotP hook yet (game/frame_time.h is
+// Harry Potter and the Half-Blood Prince: the game interface the engine
+// calls (game/*.h) that has no HBP hook yet (game/frame_time.h is
 // frame_time.cpp's). Every NFS implementation of it
 // hooked recompiled functions or read guest data by the NFS games' own
 // addresses, which mean nothing in this binary; each one here is the "off"
 // answer the engine already handles (the NFS ports' stubs did the same while
 // a game's hook wasn't found). docs/PORTING.md lists what each NFS hook did,
-// so OotP's counterparts can be found by fingerprint later.
+// so HBP's counterparts can be found by fingerprint later.
 #include <stdafx.h>
 #include <game/cover_callers.h>
 #include <game/hfr.h>
@@ -57,8 +57,8 @@ namespace game::language
     void SetLaunchLanguage(int32_t) {}
 }
 
-// Movie pacing: it hooked the XDK's XMV player. OotP's movies are EA VP6
-// (movies.big, movies2.big), decoded by the game: no XMV frames to report.
+// Movie pacing: it hooked the XDK's XMV player. HBP's movies are EA VP6 (as OotP's)
+// (movies.big), decoded by the game: no XMV frames to report.
 namespace game
 {
     int64_t LastMovieFrameNs() { return 0; }

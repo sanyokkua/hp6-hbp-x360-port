@@ -8,7 +8,7 @@ function run(argv) {
   app.setActivationPolicy($.NSApplicationActivationPolicyRegular);
   const win = $.NSWindow.alloc.initWithContentRectStyleMaskBackingDefer(
     $.NSMakeRect(0, 0, 480, 120), $.NSWindowStyleMaskTitled, $.NSBackingStoreBuffered, false);
-  win.title = 'Harry Potter and the Order of the Phoenix: installing';
+  win.title = 'Harry Potter and the Half-Blood Prince: installing';
   const label = $.NSTextField.labelWithString('Preparing');
   label.frame = $.NSMakeRect(20, 70, 440, 24);
   const bar = $.NSProgressIndicator.alloc.initWithFrame($.NSMakeRect(20, 35, 440, 20));

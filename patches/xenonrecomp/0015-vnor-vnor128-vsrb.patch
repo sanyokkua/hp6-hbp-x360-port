@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SpeedBreaker <noreply@localhost>
+Date: Thu, 26 Nov 2026 23:00:00 +0100
+Subject: [PATCH] vnor, vnor128 and vsrb
+
+- HP: Half-Blood Prince uses vnor128 (46 times)
+  and vsrb (5 times); XenonRecomp stopped on both as unrecognized.
+- vnor/vnor128: ~(vA | vB). vsrb: each byte of vA shifted right by the low
+  3 bits of the same byte of vB (zeros in).
+- Tests: tests/instr/hbp_{vnor,vnor128,vsrb}.s (tests/gen_instr_tests.py).
+---
+ XenonRecomp/recompiler.cpp | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/XenonRecomp/recompiler.cpp b/XenonRecomp/recompiler.cpp
+index 1dd67dd..1606e59 100644
+--- a/XenonRecomp/recompiler.cpp
++++ b/XenonRecomp/recompiler.cpp
+@@ -2149,6 +2149,17 @@ bool Recompiler::Recompile(
+             println("\t{}.s8[{}] = {}.s8[{}] >> ({}.u8[{}] & 0x7);", v(insn.operands[0]), i, v(insn.operands[1]), i, v(insn.operands[2]), i);
+         break;
+ 
++    case PPC_INST_VSRB:
++        for (size_t i = 0; i < 16; i++)
++            println("\t{}.u8[{}] = {}.u8[{}] >> ({}.u8[{}] & 0x7);", v(insn.operands[0]), i, v(insn.operands[1]), i, v(insn.operands[2]), i);
++        break;
++
++    case PPC_INST_VNOR:
++    case PPC_INST_VNOR128:
++        println("\tsimde_mm_store_si128((simde__m128i*){}.u8, simde_mm_xor_si128(simde_mm_or_si128(simde_mm_load_si128((simde__m128i*){}.u8), simde_mm_load_si128((simde__m128i*){}.u8)), simde_mm_set1_epi32(-1)));",
++            v(insn.operands[0]), v(insn.operands[1]), v(insn.operands[2]));
++        break;
++
+     case PPC_INST_VSPLTISH:
+         println("\tsimde_mm_store_si128((simde__m128i*){}.u16, simde_mm_set1_epi16(int16_t(0x{:X})));", v(insn.operands[0]), insn.operands[1] & 0xFFFF);
+         break;

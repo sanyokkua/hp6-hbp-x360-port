@@ -2,21 +2,21 @@
 # The players' DMG holds no game code and no game data. Fails on:
 #   - the disc's files by name (*.xex, *.big, *.xmv, *.wmv, $SystemUpdate, *.iso) or the recompiled code by name
 #     (ppc_recomp.*, ppc_func_mapping.cpp, ppc_config.h, libNfsmwRecompLib.a) or the game's program (the app's
-#     Contents/MacOS/hpootp) or the decrypted image (image.bin), or an icon (*.icns: the game's icon is made from the
+#     Contents/MacOS/hphbp) or the decrypted image (image.bin), or an icon (*.icns: the game's icon is made from the
 #     player's disc at install time; the DMG has none)
 #   - a file with more than 50 distinct recompiled function names (sub_8XXXXXXX): the runtime refers to the game's
-#     functions by address, so its files name at most 1 (hp5.toml; 0.0.1's kit); a recompiled .cpp names hundreds to
+#     functions by address, so its files name at most 1 (hp6.toml; 0.0.1's kit); a recompiled .cpp names hundreds to
 #     thousands, ppc_recomp_shared.h every one: recompiled code under another name
-#   - any file with the SHA-256 of a disc file (the manifest's 7 files; game-hp5/files/$SystemUpdate's when present)
+#   - any file with the SHA-256 of a disc file (the manifest's 7 files; game-hp6/files/$SystemUpdate's when present)
 #     or of a file XenonRecomp makes (the kit's recomp/ppc.sha256)
-#   - two or more of 1024 64-byte windows of the decrypted default.xex's .text (game-hp5/survey/image.bin, the
+#   - two or more of 1024 64-byte windows of the decrypted default.xex's .text (game-hp6/survey/image.bin, the
 #     loaded image: the XEX on the disc is encrypted and compressed, so its own bytes would say nothing; windows of
 #     padding are skipped) in one file
 #   - this Mac's home folder path (the builder's)
 # Adapted from the HP Xbox ports' test (itself from HP2's and NFSU2Deadware's, MIT).   tests/dmg_no_game_code.sh <dmg>
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DMG="$1"; MNT="$(mktemp -d "${TMPDIR:-/tmp}/hp5dmg.XXXXXX")"
+DMG="$1"; MNT="$(mktemp -d "${TMPDIR:-/tmp}/hp6dmg.XXXXXX")"
 hdiutil attach -quiet -nobrowse -readonly -mountpoint "$MNT" "$DMG"
 trap 'hdiutil detach -quiet "$MNT"; rmdir "$MNT"' EXIT
 fail=0
@@ -24,7 +24,7 @@ bad() { echo "FAIL: $1"; fail=1; }
 while IFS= read -r f; do bad "a game file by name: ${f#$MNT/}"; done < <(find "$MNT" \( -iname '*.xex' -o -iname '*.big' \
   -o -iname '*.xmv' -o -iname '*.wmv' -o -iname '$SystemUpdate' -o -iname '*.iso' -o -name 'ppc_recomp.*' \
   -o -name ppc_func_mapping.cpp -o -name ppc_config.h -o -name 'libNfsmwRecompLib*' -o -iname image.bin \
-  -o -path '*.app/Contents/MacOS/hpootp' -o -path '*.app/Contents/MacOS/SpeedBreaker' -o -iname '*.icns' \) -not -path "$MNT/Applications/*")
+  -o -path '*.app/Contents/MacOS/hphbp' -o -path '*.app/Contents/MacOS/SpeedBreaker' -o -iname '*.icns' \) -not -path "$MNT/Applications/*")
 python3 -I - "$MNT" "$ROOT" <<'PY' || fail=1
 import glob, hashlib, os, re, struct, sys
 mnt, root = sys.argv[1], sys.argv[2]
@@ -45,10 +45,10 @@ for p in files(mnt):
 print('most recompiled function names in one file: %d (%s)' % most)
 # the disc's files and XenonRecomp's output, by SHA-256
 known = {}
-man = open(os.path.join(root, 'runtime', 'install', 'manifest_hp5.inc')).read()
+man = open(os.path.join(root, 'runtime', 'install', 'manifest_hp6.inc')).read()
 for name, sha in re.findall(r'MANIFEST_FILE\("([^"]+)", \d+ull, "([0-9a-f]{64})"\)', man):
     known[sha] = 'the disc\'s ' + name
-upd = os.path.join(root, 'game-hp5', 'files', '$SystemUpdate')
+upd = os.path.join(root, 'game-hp6', 'files', '$SystemUpdate')
 for p in glob.glob(os.path.join(upd, '**', '*'), recursive=True):
     if os.path.isfile(p) and os.path.getsize(p) >= 64:
         known[hashlib.sha256(open(p, 'rb').read()).hexdigest()] = 'the disc\'s ' + os.path.relpath(p, upd)
@@ -57,7 +57,7 @@ for p in glob.glob(os.path.join(mnt, '*.app', 'Contents', 'Resources', 'kit', 'r
         sha, name = line.split()
         known[sha] = 'recompiled ' + name
 # the decrypted program's code
-image = os.path.join(root, 'game-hp5', 'survey', 'image.bin')
+image = os.path.join(root, 'game-hp6', 'survey', 'image.bin')
 windows = []
 if os.path.isfile(image):
     d = open(image, 'rb').read()
@@ -79,7 +79,7 @@ if os.path.isfile(image):
                 break
     windows = windows[:NWIN]
 else:
-    print('note: no game-hp5/survey/image.bin here: the code-window check was skipped')
+    print('note: no game-hp6/survey/image.bin here: the code-window check was skipped')
 home = os.path.expanduser('~').encode()
 count = 0
 for p in files(mnt):

@@ -1,0 +1,338 @@
+# bctr 0x822c5424 in 0x822c53a0: absolute table at 0x822c5428, index r4, 5 entries (no bounds check)
+[[switch]]
+base = 0x822C5418
+r = 4
+labels = [
+    0x822C543C,
+    0x822C5448,
+    0x822C5454,
+    0x822C5460,
+    0x822C546C,
+]
+
+# bctr 0x82492d38 in 0x82492d10: absolute table at 0x82492d3c, index r4, 5 entries (no bounds check)
+[[switch]]
+base = 0x82492D2C
+r = 4
+labels = [
+    0x82492D50,
+    0x82492D94,
+    0x82492DD8,
+    0x82492E1C,
+    0x82492E60,
+]
+
+# bctr 0x8254754c in 0x82547538: absolute table at 0x82547550, index r3, 4 entries (no bounds check)
+[[switch]]
+base = 0x82547540
+r = 3
+labels = [
+    0x82547560,
+    0x82547570,
+    0x82547580,
+    0x82547590,
+]
+
+# bctr 0x8255a5fc in 0x8255a5d0: absolute table at 0x8255a600, index r5, 13 entries (no bounds check)
+[[switch]]
+base = 0x8255A5F0
+r = 5
+labels = [
+    0x8255A634,
+    0x8255A808,
+    0x8255A69C,
+    0x8255A6B0,
+    0x8255A6F0,
+    0x8255A744,
+    0x8255A7BC,
+    0x8255A7C4,
+    0x8255A7CC,
+    0x8255A7D4,
+    0x8255A7DC,
+    0x8255A7F0,
+    0x8255A804,
+]
+
+# bctr 0x825a3cec in 0x825a3cd0: absolute table at 0x825a3cf0, index r4, 7 entries (no bounds check)
+[[switch]]
+base = 0x825A3CE0
+r = 4
+labels = [
+    0x825A3D14,
+    0x825A3D0C,
+    0x825A3D3C,
+    0x825A3D2C,
+    0x825A3D1C,
+    0x825A3D24,
+    0x825A3D34,
+]
+
+# bctr 0x825a4dfc in 0x825a4d8c: absolute table at 0x825a4e00, index r4, 22 entries (no bounds check)
+[[switch]]
+base = 0x825A4DF0
+r = 4
+labels = [
+    0x825A4E58,
+    0x825A4E68,
+    0x825A4E78,
+    0x825A4E88,
+    0x825A4E98,
+    0x825A4EA8,
+    0x825A4EB8,
+    0x825A4EC8,
+    0x825A4ED8,
+    0x825A4EE8,
+    0x825A4EF8,
+    0x825A4F08,
+    0x825A4F18,
+    0x825A4F28,
+    0x825A4F38,
+    0x825A4F48,
+    0x825A4F58,
+    0x825A4F68,
+    0x825A4F78,
+    0x825A4F88,
+    0x825A4F98,
+    0x825A4FA8,
+]
+
+# bctr 0x825daf60 in 0x825daf40: absolute table at 0x825daf64, index r3, 5 entries (no bounds check)
+[[switch]]
+base = 0x825DAF54
+r = 3
+labels = [
+    0x825DAF78,
+    0x825DAF8C,
+    0x825DAFD8,
+    0x825DB024,
+    0x825DB070,
+]
+
+# bctr 0x825db0f0 in 0x825db0d0: absolute table at 0x825db0f4, index r3, 35 entries (no bounds check)
+[[switch]]
+base = 0x825DB0E4
+r = 3
+labels = [
+    0x825DB180,
+    0x825DB180,
+    0x825DB22C,
+    0x825DB2DC,
+    0x825DB2DC,
+    0x825DB2DC,
+    0x825DB2DC,
+    0x825DB2DC,
+    0x825DB2DC,
+    0x825DB2DC,
+    0x825DB22C,
+    0x825DB2DC,
+    0x825DB2DC,
+    0x825DB2DC,
+    0x825DB194,
+    0x825DB194,
+    0x825DB2DC,
+    0x825DB2DC,
+    0x825DB2DC,
+    0x825DB2DC,
+    0x825DB2DC,
+    0x825DB2DC,
+    0x825DB2DC,
+    0x825DB2DC,
+    0x825DB1E0,
+    0x825DB2DC,
+    0x825DB2DC,
+    0x825DB2DC,
+    0x825DB278,
+    0x825DB2DC,
+    0x825DB2DC,
+    0x825DB2DC,
+    0x825DB2DC,
+    0x825DB2DC,
+    0x825DB1E0,
+]
+
+# bctr 0x8261034c in 0x82610240: absolute table at 0x82610350, index r3, 12 entries (no bounds check)
+[[switch]]
+base = 0x82610340
+r = 3
+labels = [
+    0x82610380,
+    0x8261038C,
+    0x82610398,
+    0x826103A4,
+    0x826103B4,
+    0x826103A4,
+    0x826103C0,
+    0x826103CC,
+    0x826103D8,
+    0x826103E4,
+    0x826103F0,
+    0x826103FC,
+]
+
+# bctr 0x82676d10 in 0x82676ab4: absolute table at 0x82676d14, index r3, 6 entries (no bounds check)
+[[switch]]
+base = 0x82676D04
+r = 3
+labels = [
+    0x82676D44,
+    0x82676D38,
+    0x82676D68,
+    0x82676D2C,
+    0x82676D5C,
+    0x82676D50,
+]
+
+# bctr 0x82676f40 in 0x82676ab4: absolute table at 0x82676f44, index r3, 38 entries (no bounds check)
+[[switch]]
+base = 0x82676F34
+r = 3
+labels = [
+    0x82676FDC,
+    0x82676FDC,
+    0x82676FDC,
+    0x82676FDC,
+    0x82676FDC,
+    0x82676FDC,
+    0x82676FDC,
+    0x82676FE0,
+    0x82676FE0,
+    0x82676FE0,
+    0x82676FE0,
+    0x82676FE0,
+    0x82676FE0,
+    0x82676FE0,
+    0x82676FE0,
+    0x82676FE0,
+    0x82676FE0,
+    0x82676FE0,
+    0x82676FE0,
+    0x82676FE0,
+    0x82676FE0,
+    0x82676FE0,
+    0x82676FDC,
+    0x82676FDC,
+    0x82676FDC,
+    0x82676FDC,
+    0x82676FE0,
+    0x82676FE0,
+    0x82676FE0,
+    0x82676FE0,
+    0x82676FE0,
+    0x82676FE0,
+    0x82676FE0,
+    0x82676FE0,
+    0x82676FE0,
+    0x82676FE0,
+    0x82676FDC,
+    0x82676FDC,
+]
+
+# bctr 0x82677000 in 0x82676ab4: absolute table at 0x82677004, index r3, 55 entries (no bounds check)
+[[switch]]
+base = 0x82676FF4
+r = 3
+labels = [
+    0x826770E0,
+    0x826770E4,
+    0x826770E0,
+    0x826770E4,
+    0x826770E0,
+    0x826770E0,
+    0x826770E0,
+    0x826770E0,
+    0x826770E0,
+    0x826770E0,
+    0x826770E0,
+    0x826770E0,
+    0x826770E0,
+    0x826770E0,
+    0x826770E0,
+    0x826770E0,
+    0x826770E4,
+    0x826770E4,
+    0x826770E4,
+    0x826770E0,
+    0x826770E4,
+    0x826770E4,
+    0x826770E4,
+    0x826770E4,
+    0x826770E4,
+    0x826770E4,
+    0x826770E4,
+    0x826770E0,
+    0x826770E0,
+    0x826770E0,
+    0x826770E0,
+    0x826770E0,
+    0x826770E0,
+    0x826770E4,
+    0x826770E4,
+    0x826770E4,
+    0x826770E4,
+    0x826770E4,
+    0x826770E4,
+    0x826770E4,
+    0x826770E4,
+    0x826770E4,
+    0x826770E4,
+    0x826770E4,
+    0x826770E4,
+    0x826770E4,
+    0x826770E0,
+    0x826770E0,
+    0x826770E0,
+    0x826770E0,
+    0x826770E4,
+    0x826770E4,
+    0x826770E4,
+    0x826770E4,
+    0x826770E0,
+]
+
+# bctr 0x8267afa0 in 0x8267af80: absolute table at 0x8267afa4, index r4, 13 entries (no bounds check)
+[[switch]]
+base = 0x8267AF94
+r = 4
+labels = [
+    0x8267B140,
+    0x8267B08C,
+    0x8267B35C,
+    0x8267AFD8,
+    0x8267B2A8,
+    0x8267B1F4,
+    0x8267B4C4,
+    0x8267B4C4,
+    0x8267B410,
+    0x8267B410,
+    0x8267B4C4,
+    0x8267B410,
+    0x8267B410,
+]
+
+# bctr 0x826f6d38 in 0x826f6d08: absolute table at 0x826f6d3c, index r5, 20 entries (no bounds check)
+[[switch]]
+base = 0x826F6D2C
+r = 5
+labels = [
+    0x826F7074,
+    0x826F6D8C,
+    0x826F6D98,
+    0x826F6DA4,
+    0x826F6DBC,
+    0x826F6DC8,
+    0x826F6DB0,
+    0x826F6F60,
+    0x826F6DE8,
+    0x826F6F60,
+    0x826F707C,
+    0x826F6F6C,
+    0x826F6F78,
+    0x826F6F84,
+    0x826F7074,
+    0x826F7038,
+    0x826F7044,
+    0x826F7054,
+    0x826F7074,
+    0x826F7064,
+]
+

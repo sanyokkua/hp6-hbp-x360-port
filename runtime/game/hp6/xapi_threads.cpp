@@ -1,12 +1,12 @@
 // SpeedBreaker runtime. GPL-3.0-or-later (see COPYING).
 //
-// Harry Potter and the Order of the Phoenix's GetExitCodeThread (XAPI, linked
-// into the game at sub_8258AEB0, 0x74 bytes): ObReferenceObjectByHandle, then
+// Harry Potter and the Half-Blood Prince's GetExitCodeThread (XAPI, linked
+// into the game at sub_823EF718, 0x74 bytes): ObReferenceObjectByHandle, then
 // it reads the KTHREAD itself, SignalState (+4, low byte) and the exit status
 // at +0x140, STILL_ACTIVE (259) until signalled, as NFS ProStreet's. The
 // runtime's thread handles are host objects, so those bytes never change:
 // the thread looked alive forever and, when the attract movie was skipped,
-// the main thread spun in SwitchToThread (sub_824F8A88 polling the movie
+// the main thread spun in SwitchToThread (OotP: sub_824F8A88 polling the movie
 // thread through sub_824611C8) with no new frame. Answered from the
 // runtime's own thread state instead.
 //
@@ -17,7 +17,7 @@
 #include <kernel/dispatcher.h>
 #include <kernel/xdm.h>
 
-PPC_FUNC(sub_8258AEB0)
+PPC_FUNC(sub_823EF718)
 {
     constexpr uint32_t kStillActive = 259;
     constexpr uint32_t kErrorInvalidHandle = 6;

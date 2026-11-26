@@ -4,9 +4,9 @@
 // notices, the installer and every other screen of ours take it from
 // (ui/ui.cpp's ApplyStyle and PushAccentText). Header only.
 //
-// Harry Potter and the Order of the Phoenix: gold #F5C542 for the strokes
+// Harry Potter and the Half-Blood Prince: silver #C9D6DF for the strokes
 // (check marks, slider grabs, the selection's cursor, the tab's overline,
-// titles) and purple #8A5CF5 for the translucent fills behind a hovered or
+// titles) and green #2E9E62 for the translucent fills behind a hovered or
 // selected row, a button and a tab.
 //
 // Contrast (tests/ui_theme_test.cpp checks it; WCAG ratios on the menu's
@@ -28,7 +28,7 @@ namespace ui::theme
         return { float((rgb >> 16) & 0xFF) / 255.0f, float((rgb >> 8) & 0xFF) / 255.0f, float(rgb & 0xFF) / 255.0f };
     }
 
-    // Hogwarts gold for the strokes, a deep purple for the fills.
-    constexpr Rgb kAccent = FromHex(0xF5C542);
-    constexpr Rgb kAccentFill = FromHex(0x8A5CF5);
+    // Silver for the strokes, Slytherin green for the fills (the Half-Blood Prince cover).
+    constexpr Rgb kAccent = FromHex(0xC9D6DF);
+    constexpr Rgb kAccentFill = FromHex(0x2E9E62);
 }

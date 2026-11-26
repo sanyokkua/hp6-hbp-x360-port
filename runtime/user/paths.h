@@ -36,13 +36,13 @@ inline std::filesystem::path GetGamePath()
     return "game/files";
 }
 
-// The per-user folders are named for the game: "Harry Potter and the Order
-// of the Phoenix" (macOS: ~/Library/Application Support/<it>/, Windows) or
-// hp5-ootp (Linux). There is no older name to migrate from.
+// The per-user folders are named for the game: "Harry Potter and the Half-Blood
+// Prince" (macOS: ~/Library/Application Support/<it>/, Windows) or
+// hp6-hbp (Linux). There is no older name to migrate from.
 #if defined(__APPLE__) || defined(_WIN32)
-inline constexpr const char* kUserFolderName = "Harry Potter and the Order of the Phoenix";
+inline constexpr const char* kUserFolderName = "Harry Potter and the Half-Blood Prince";
 #else
-inline constexpr const char* kUserFolderName = "hp5-ootp";
+inline constexpr const char* kUserFolderName = "hp6-hbp";
 #endif
 inline constexpr const char* kOldUserFolderName = "nfsmw-recomp";
 

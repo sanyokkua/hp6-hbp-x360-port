@@ -1,4 +1,4 @@
-Harry Potter and the Order of the Phoenix for Mac
+Harry Potter and the Half-Blood Prince for Mac
 Copyright (C) 2026 Oleksandr Kostenko (sanyokkua) and contributors
 Built on SpeedBreaker, Copyright (C) 2026 project(u) and SpeedBreaker contributors
 
@@ -25,7 +25,7 @@ This project includes, and is built with, software by others under their own lic
 the LICENSES folder. The installer kit carries FFmpeg (with SpeedBreaker's patch) and libmspack, both under the GNU LGPL
 2.1, as libraries linked on the player's Mac. Their complete source code, at the versions used, is published next to the
 downloads of each release on the project's Releases page, as
-Harry-Potter-Order-of-the-Phoenix-<version>-third-party-source.tar.xz (tools/make_source_archive.sh makes it). If it is
+Harry-Potter-Half-Blood-Prince-<version>-third-party-source.tar.xz (tools/make_source_archive.sh makes it). If it is
 ever missing, ask through the project's issue tracker: for at least three years after a release, a copy is provided at
 no charge.
 

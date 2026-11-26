@@ -80,7 +80,7 @@ namespace install
 {
     // The folder made inside a picked folder that isn't empty (not the
     // app's own name: on SteamOS that's the bundle's folder in ~/Games).
-    inline constexpr const char* kPickedSubfolder = "Order of the Phoenix Game";
+    inline constexpr const char* kPickedSubfolder = "Half-Blood Prince Game";
 
     enum class FolderState
     {

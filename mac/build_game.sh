@@ -4,9 +4,9 @@
 #   mac/build_game.sh <kit> <game dir> <frameworks dir> <work dir> <out binary> [progress file]
 # kit (tools/kit.py): bin/XenonRecomp, recomp/ (config + ppc.sha256), include/, lib/ (runtime objects, static libraries,
 # link.txt, cflags.txt). frameworks: the app's Contents/Frameworks (SDL3, Vulkan loader, glslang, SPIRV-Tools).
-# Steps: XenonRecomp default.xex -> ppc-hp5/*.cpp, checked against ppc.sha256; compile on the performance cores into
+# Steps: XenonRecomp default.xex -> ppc-hp6/*.cpp, checked against ppc.sha256; compile on the performance cores into
 # libNfsmwRecompLib.a; link with the runtime. Progress lines "N text" (N = 10..92) go to the progress file.
-# HP5_BUILD_JOBS=<n> sets the compile jobs. Adapted from the NFSU2 port's mac/build_game.sh (from NFSU2Deadware's, MIT).
+# HP6_BUILD_JOBS=<n> sets the compile jobs. Adapted from the NFSU2 port's mac/build_game.sh (from NFSU2Deadware's, MIT).
 set -uo pipefail
 KIT=$1 GAME=$2 FW=$3 WORK=$4 OUT=$5 PROG="${6:-/dev/null}"
 mkdir -p "$WORK" "$(dirname "$OUT")"
@@ -19,16 +19,16 @@ SDK="$(xcrun --show-sdk-path 2>/dev/null)"
 [[ -d "$SDK" ]] || die "no macOS SDK in the Command Line Tools (xcrun --show-sdk-path)"
 [[ -f "$GAME/default.xex" ]] || die "no default.xex in $GAME"
 echo "build_game: $("$CC" --version | head -1), SDK $SDK"
-PPC="$WORK/ppc-hp5"
+PPC="$WORK/ppc-hp6"
 
 # 1. recompile (XenonRecomp's paths are relative to its config: the work dir mirrors the repository's layout)
 if [[ ! -f "$PPC/.done" ]]; then
   report 10 "Translating the game's program (default.xex) to C++"
-  rm -rf "$WORK/config" "$WORK/game-hp5" "$PPC"
-  mkdir -p "$WORK/config/hp5" "$WORK/game-hp5/files" "$PPC"
-  cp "$KIT"/recomp/config/hp5/*.toml "$WORK/config/hp5/"
-  ln -s "$GAME/default.xex" "$WORK/game-hp5/files/default.xex"
-  "$KIT/bin/XenonRecomp" "$WORK/config/hp5/hp5.toml" "$KIT/recomp/ppc_context.h" > "$WORK/recomp.log" 2>&1 \
+  rm -rf "$WORK/config" "$WORK/game-hp6" "$PPC"
+  mkdir -p "$WORK/config/hp6" "$WORK/game-hp6/files" "$PPC"
+  cp "$KIT"/recomp/config/hp6/*.toml "$WORK/config/hp6/"
+  ln -s "$GAME/default.xex" "$WORK/game-hp6/files/default.xex"
+  "$KIT/bin/XenonRecomp" "$WORK/config/hp6/hp6.toml" "$KIT/recomp/ppc_context.h" > "$WORK/recomp.log" 2>&1 \
     || die "XenonRecomp failed: $(tail -2 "$WORK/recomp.log")"
   # the same code the release was tested with, file by file
   (cd "$PPC" && /usr/bin/shasum -a 256 -s -c "$KIT/recomp/ppc.sha256") \
@@ -41,7 +41,7 @@ fi
 mkdir -p "$WORK/obj"
 srcs=("$PPC"/*.cpp); n=${#srcs[@]}
 (( n > 1 )) || die "no recompiled code"
-jobs=${HP5_BUILD_JOBS:-$(/usr/sbin/sysctl -n hw.perflevel0.physicalcpu 2>/dev/null || /usr/sbin/sysctl -n hw.ncpu)}
+jobs=${HP6_BUILD_JOBS:-$(/usr/sbin/sysctl -n hw.perflevel0.physicalcpu 2>/dev/null || /usr/sbin/sysctl -n hw.ncpu)}
 { printf '"%s"\n' -isysroot "$SDK"; sed -e "s#@KIT@#$KIT#g" -e "s#@PPC@#$PPC#g" -e 's/.*/"&"/' "$KIT/lib/cflags.txt"; } > "$WORK/flags.rsp"
 export CC WORK
 done_n() { find "$WORK/obj" -name '*.o' | wc -l | tr -d ' '; }

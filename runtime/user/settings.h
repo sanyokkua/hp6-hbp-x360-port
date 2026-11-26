@@ -43,7 +43,7 @@ namespace settings
         Fullscreen,
         VSync,
         FrameRate,
-        GameplayFrameRate,  // OotP's levels: 30 (the game's own) or 60 (game/hp5/frame_time.cpp)
+        GameplayFrameRate,  // OotP's levels: 30 (the game's own) or 60 (game/hp6/frame_time.cpp)
         SmoothMotion,  // HFR (game/hfr.h): shown where the display can show it (video::HfrOffered)
         PresentScale,  // shown on iOS only
         AntiAliasing,
@@ -162,7 +162,7 @@ namespace settings
     constexpr int32_t kFrameRateAuto = 0;
     // Gameplay Frame Rate: the pictures a second the game draws in its levels
     // and in-engine cutscenes, 30 (as on the Xbox 360) or 60. Its world keeps
-    // its own fixed step either way (game/hp5/frame_time.cpp).
+    // its own fixed step either way (game/hp6/frame_time.cpp).
     constexpr int32_t kGameplayFrameRateDefault = 30;
     // Internal resolution: the multiple of 720p it renders at, in half steps
     // (2: 1x, 3: 1.5x = 1080p, 4: 2x, 6: 3x; only the tokens "1x", "1.5x"...

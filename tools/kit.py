@@ -4,7 +4,7 @@
     python3 -I tools/kit.py <build dir> <XenonRecomp binary> <kit dir>
 
 bin/XenonRecomp     the recompiler (thirdparty/XenonRecomp with patches/xenonrecomp, arm64, macOS 15)
-recomp/             config/hp5/*.toml (addresses and jump tables only) and ppc_context.h, XenonRecomp's inputs;
+recomp/             config/hp6/*.toml (addresses and jump tables only) and ppc_context.h, XenonRecomp's inputs;
                     ppc.sha256: the SHA-256 of every file XenonRecomp makes from the USA default.xex (checked after it
                     runs on the player's Mac: the same code this kit was tested with)
 include/            what the recompiled code includes besides itself: SIMDe and runtime/cpu's three force-includes
@@ -16,7 +16,7 @@ lib/                the runtime's objects (runtime/: the kernel, GPU, audio, inp
 app/                the app without its program (scripts/macos/make_app.py's bundle: Frameworks with SDL3, the Vulkan
                     loader, glslang, SPIRV-Tools and MoltenVK, the licences, Info.plist; no icon: the installer makes it
                     from the player's disc, mac/make_icon.sh)
-manifest_hp5.inc    the disc's file names, sizes and SHA-256 (runtime/install), for mac/import_disc.py
+manifest_hp6.inc    the disc's file names, sizes and SHA-256 (runtime/install), for mac/import_disc.py
 mac/build_game.sh recompiles the player's default.xex, compiles it with clang and links (on their Mac).
 """
 import glob
@@ -33,7 +33,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 XR = os.path.join(ROOT, 'thirdparty', 'XenonRecomp')
 build, recomp, kit = (os.path.abspath(a) for a in sys.argv[1:4])
 shutil.rmtree(kit, ignore_errors=True)
-for d in ('bin', 'recomp/config/hp5', 'include/cpu', 'lib', 'app'):
+for d in ('bin', 'recomp/config/hp6', 'include/cpu', 'lib', 'app'):
     os.makedirs(os.path.join(kit, d))
 
 
@@ -44,25 +44,25 @@ def run(*args, **kw):
 # the recompiler and its inputs
 shutil.copy2(recomp, os.path.join(kit, 'bin', 'XenonRecomp'))
 run('strip', os.path.join(kit, 'bin', 'XenonRecomp'))
-for f in glob.glob(os.path.join(ROOT, 'config', 'hp5', '*.toml')):
-    shutil.copy2(f, os.path.join(kit, 'recomp', 'config', 'hp5'))
+for f in glob.glob(os.path.join(ROOT, 'config', 'hp6', '*.toml')):
+    shutil.copy2(f, os.path.join(kit, 'recomp', 'config', 'hp6'))
 shutil.copy2(os.path.join(XR, 'XenonUtils', 'ppc_context.h'), os.path.join(kit, 'recomp'))
-shutil.copy2(os.path.join(ROOT, 'runtime', 'install', 'manifest_hp5.inc'), kit)
+shutil.copy2(os.path.join(ROOT, 'runtime', 'install', 'manifest_hp6.inc'), kit)
 
 # the expected output: XenonRecomp run here on this Mac's USA default.xex (the one the release was tested with)
-xex = os.path.join(ROOT, 'game-hp5', 'files', 'default.xex')
+xex = os.path.join(ROOT, 'game-hp6', 'files', 'default.xex')
 with tempfile.TemporaryDirectory() as t:
-    os.makedirs(os.path.join(t, 'config', 'hp5'))
-    os.makedirs(os.path.join(t, 'game-hp5', 'files'))
-    os.makedirs(os.path.join(t, 'ppc-hp5'))
-    for f in glob.glob(os.path.join(kit, 'recomp', 'config', 'hp5', '*')):
-        shutil.copy2(f, os.path.join(t, 'config', 'hp5'))
-    os.symlink(xex, os.path.join(t, 'game-hp5', 'files', 'default.xex'))
-    log = run(os.path.join(kit, 'bin', 'XenonRecomp'), os.path.join(t, 'config', 'hp5', 'hp5.toml'),
+    os.makedirs(os.path.join(t, 'config', 'hp6'))
+    os.makedirs(os.path.join(t, 'game-hp6', 'files'))
+    os.makedirs(os.path.join(t, 'ppc-hp6'))
+    for f in glob.glob(os.path.join(kit, 'recomp', 'config', 'hp6', '*')):
+        shutil.copy2(f, os.path.join(t, 'config', 'hp6'))
+    os.symlink(xex, os.path.join(t, 'game-hp6', 'files', 'default.xex'))
+    log = run(os.path.join(kit, 'bin', 'XenonRecomp'), os.path.join(t, 'config', 'hp6', 'hp6.toml'),
               os.path.join(kit, 'recomp', 'ppc_context.h'))
     if 'FATAL' in log:
         raise SystemExit('kit.py: XenonRecomp reported FATAL errors')
-    out = os.path.join(t, 'ppc-hp5')
+    out = os.path.join(t, 'ppc-hp6')
     names = sorted(os.listdir(out))
     with open(os.path.join(kit, 'recomp', 'ppc.sha256'), 'w') as f:
         for n in names:
@@ -87,7 +87,7 @@ for a in it:
         continue
     if a.startswith('-I'):
         p = a[2:]
-        if p.endswith('ppc-hp5'):
+        if p.endswith('ppc-hp6'):
             cflags.append('-I@PPC@')
         elif p.endswith('simde'):
             cflags.append('-I@KIT@/include/simde')
@@ -105,7 +105,7 @@ out, objs, seen = [], [], set()
 for a in link[1:]:
     # the build's -O3 stays: Apple's clang passes it to the linker, which lays the code out by it (without it the
     # program came out 63 KB larger and unlike the tested one)
-    if a in ('-arch', 'arm64', '-isysroot', '-o', 'runtime/hpootp') \
+    if a in ('-arch', 'arm64', '-isysroot', '-o', 'runtime/hphbp') \
             or a.startswith(('-mmacosx-version-min', '-Wl,-search_paths_first', '-Wl,-headerpad', '-Wl,-rpath',
                              '/Library/Developer/', '/Applications/Xcode')):
         continue
@@ -137,7 +137,7 @@ with tempfile.TemporaryDirectory() as t:
     print(run(sys.executable, '-I', os.path.join(ROOT, 'scripts', 'macos', 'make_app.py'), build, t,
               '--min-macos=15.0').strip())
     app = glob.glob(os.path.join(t, '*.app'))[0]
-    os.remove(os.path.join(app, 'Contents', 'MacOS', 'hpootp'))
+    os.remove(os.path.join(app, 'Contents', 'MacOS', 'hphbp'))
     shutil.rmtree(os.path.join(app, 'Contents', '_CodeSignature'), ignore_errors=True)
     shutil.copytree(app, os.path.join(kit, 'app', os.path.basename(app)), symlinks=True)
 missing = [n[4:] for n in out if n.startswith('@FW@/')

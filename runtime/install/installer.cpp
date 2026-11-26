@@ -38,7 +38,7 @@ namespace install
 
         constexpr const char* kGameName = SB_GAME_NAME;
         // The release the compiled-in manifest was generated from
-        // (game/game_info.h, install/manifest_hp5.inc).
+        // (game/game_info.h, install/manifest_hp6.inc).
         constexpr const char* kReleases = SB_GAME_RELEASE;
         constexpr const char* kReleasesAre = "is";
         constexpr size_t kChunk = 4 << 20;

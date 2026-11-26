@@ -15,12 +15,12 @@ The SpeedBreaker runtime by **project(u) and the SpeedBreaker contributors** (GP
    at `80dc528`, 2026-11-18): that tree with ProStreet's and Undercover's game hooks and the runtime and renderer fixes they
    needed (dynamic textures and vertex ranges, depth clears at other EDRAM bases, more instructions).
 3. **This port's first commit** (`c5d84ce`, 2026-11-26) is a copy of that tree with the NFS games taken out: one game,
-   `SB_GAME=hp5`; every `#if` on an NFS game resolved with `unifdef` to the side with no game address; the NFS hooks, configs,
+   `SB_GAME=hp6`; every `#if` on an NFS game resolved with `unifdef` to the side with no game address; the NFS hooks, configs,
    manifests, import stubs and region table removed, as were iOS, SteamOS and Windows packaging (the runtime's Windows
    platform layer, `runtime/platform/win32`, stays as SpeedBreaker has it, unbuilt here). [`docs/PORTING.md`](../PORTING.md)
    section 0 lists what was removed and why; section 2 lists the NFS hooks, by fingerprint, for anyone porting another game.
 
-What this port changed afterwards (the Order of the Phoenix hooks in `runtime/game/hp5/`, the renderer and kernel fixes,
+What this port changed afterwards (the Order of the Phoenix hooks in `runtime/game/hp6/`, the renderer and kernel fixes,
 the 60 fps option, the settings menu audit, the installer kit) is in this repository's history and in `docs/PORTING.md`.
 Runtime fixes that are not specific to this game (the drawn-clear propagation, the write watch's neighbouring pages, the
 half-pixel edge snap, the kernel imports) are candidates for the NFS ports.
@@ -45,9 +45,10 @@ applied in order:
 | 0009 | SpeedBreaker | NFS: Carbon's instructions (`eqv`, `dcbst`, `bdnzt`, `mfctr`); problems that dropped code are fatal |
 | 0010 | NFS: ProStreet port | `vcmpgtuw(.)`, `vpkuwus`, `vslo` |
 | 0011 | NFS: Undercover port | `vpkuwus128`; `data_ranges` (data inside a code section); no 405 multiply-accumulate on Xenon |
-| 0012 | this port | `invalid_instructions` inside a function: no code, no fatal error (OotP's `0x000000CC` debug trap) |
-| 0013 | this port | Basic-compressed XEX: the image is sized from the security info's image size (the blocks can end early) |
-| 0014 | this port | A `b`/`bl`/`bc` to an address that starts no function is fatal (it was a comment and a dropped call: the crash on the swing in Little Whinging); stale `ppc_recomp.N.cpp` files are removed |
+| 0012 | OotP port | `invalid_instructions` inside a function: no code, no fatal error (OotP's `0x000000CC` debug trap) |
+| 0013 | OotP port | Basic-compressed XEX: the image is sized from the security info's image size (the blocks can end early) |
+| 0014 | OotP port | A `b`/`bl`/`bc` to an address that starts no function is fatal (it was a comment and a dropped call: the crash on the swing in Little Whinging); stale `ppc_recomp.N.cpp` files are removed |
+| 0015 | this port | `vnor`, `vnor128` and `vsrb` (HBP uses `vnor128` 46 times, `vsrb` 5 times) |
 
 `scripts/setup_tools.sh` copies it to `tools/XenonRecomp` and builds it for development; `tools/make_dmg.sh` builds the
 kit's copy with Apple's clang. Patches 0012-0014 are general fixes, candidates for the NFS ports and for upstream.
@@ -57,13 +58,13 @@ kit's copy with Apple's clang. Patches 0012-0014 are general fixes, candidates f
 FFmpeg 7.1.1 as released (`https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz`, SHA-256 `733984395e0d...03b1`, downloaded by
 `scripts/setup_tools.sh` and `scripts/macos/build_deps.sh` and checked against that hash) with SpeedBreaker's
 `0001-xma-single-stream-no-holdback.patch`, configured as a decoder-only static build by `scripts/build_ffmpeg_xma.sh`.
-Each release's `Harry-Potter-Order-of-the-Phoenix-<version>-third-party-source.tar.xz` holds all three, with libmspack
+Each release's `Harry-Potter-Half-Blood-Prince-<version>-third-party-source.tar.xz` holds all three, with libmspack
 (`tools/make_source_archive.sh`).
 
 ## extract-xiso (`thirdparty/extract-xiso`)
 
 [XboxDev/extract-xiso](https://github.com/XboxDev/extract-xiso) release 2.7.1 (BSD-style, by in and the XboxDev
-maintainers), unchanged: developers use it to unpack their disc image into `game-hp5/files`. The installer doesn't ship
+maintainers), unchanged: developers use it to unpack their disc image into `game-hp6/files`. The installer doesn't ship
 it; it reads the disc image with its own `mac/xiso.py`.
 
 ## The installer (`installer/`, `mac/`, `tools/`, `tests/dmg_no_game_code.sh`)

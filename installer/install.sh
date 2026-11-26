@@ -1,28 +1,28 @@
 #!/bin/bash
-# Harry Potter and the Order of the Phoenix Installer: the bundle's executable. The game is built on the player's Mac from
+# Harry Potter and the Half-Blood Prince Installer: the bundle's executable. The game is built on the player's Mac from
 # their own disc image:
 #   1. Apple's Command Line Tools (clt.sh)
-#   2. the disc image (Xbox 360, USA): its game files into ~/Library/Application Support/Harry Potter and the Order of the
-#      Phoenix/game, every file checked by SHA-256 (default.xex first), with the marker the game's own installer writes
+#   2. the disc image (Xbox 360, USA): its game files into ~/Library/Application Support/Harry Potter and the Half-Blood
+#      Prince/game, every file checked by SHA-256 (default.xex first), with the marker the game's own installer writes
 #   3. XenonRecomp on default.xex, its output checked against the tested one, compiled with clang and linked
 #      (mac/build_game.sh)
 #   4. the icon from the game's title image (mac/make_icon.sh: the disc's art, made here, never in the download)
-#   5. "Harry Potter and the Order of the Phoenix.app" in /Applications (~/Applications when /Applications isn't
+#   5. "Harry Potter and the Half-Blood Prince.app" in /Applications (~/Applications when /Applications isn't
 #      writable), then opened
 # The installer holds no game code or data. Same flow as the other ports' installers (HP2, NFSU2, the HP Xbox ports).
-# Environment: HP5_IMPORT_ISO=<iso> (no file dialog), HP5_INSTALL_DIR=<folder> (where the app goes), HP5_NO_UI=1 (no
-# dialogs, no progress window, no opening: tests), HP5_BUILD_JOBS=<n>.
+# Environment: HP6_IMPORT_ISO=<iso> (no file dialog), HP6_INSTALL_DIR=<folder> (where the app goes), HP6_NO_UI=1 (no
+# dialogs, no progress window, no opening: tests), HP6_BUILD_JOBS=<n>.
 set -uo pipefail
 RES="$(cd "$(dirname "$0")/../Resources" && pwd)"
 KIT="$RES/kit"
 VERSION="$(cat "$KIT/VERSION")"
-TITLE="Harry Potter and the Order of the Phoenix"
+TITLE="Harry Potter and the Half-Blood Prince"
 USER_DIR="$HOME/Library/Application Support/$TITLE"
 GAME="$USER_DIR/game"
 WORK="$USER_DIR/build"
 TEMPLATE="$KIT/app/$TITLE.app"
 APP_NAME="$TITLE.app"
-MANIFEST="$KIT/manifest_hp5.inc"
+MANIFEST="$KIT/manifest_hp6.inc"
 mkdir -p "$USER_DIR/logs" "$WORK"
 LOG="$USER_DIR/logs/install.log"
 PROG="$WORK/progress.txt"
@@ -31,7 +31,7 @@ echo "installer $VERSION, macOS $(sw_vers -productVersion), $(date)"
 : > "$PROG"
 START=$(date +%s)
 
-ui() { [ -z "${HP5_NO_UI:-}" ]; }
+ui() { [ -z "${HP6_NO_UI:-}" ]; }
 alert() { ui && /usr/bin/osascript -e "display alert \"$TITLE\" message \"$1\" as critical" >/dev/null 2>&1; echo "alert: $1"; }
 fail() { echo "100 ERROR: $1" >> "$PROG"; alert "$1
 
@@ -39,7 +39,7 @@ The log: ~/Library/Application Support/$TITLE/logs/install.log"; exit 1; }
 say() { echo "$1 $2" >> "$PROG"; echo "== [$(( $(date +%s) - START )) s] $2"; }
 
 # where the app goes
-if [ -n "${HP5_INSTALL_DIR:-}" ]; then DEST="$HP5_INSTALL_DIR"
+if [ -n "${HP6_INSTALL_DIR:-}" ]; then DEST="$HP6_INSTALL_DIR"
 elif [ -w /Applications ]; then DEST=/Applications
 else DEST="$HOME/Applications"; fi
 mkdir -p "$DEST"
@@ -65,9 +65,9 @@ installed() {
     && [ "$(stat -f %z "$GAME/default.xex" 2>/dev/null)" = "$XEX_SIZE" ]
 }
 if ! installed; then
-  ISO="${HP5_IMPORT_ISO:-}"
+  ISO="${HP6_IMPORT_ISO:-}"
   if [ -z "$ISO" ]; then
-    ui || fail "no disc image (HP5_IMPORT_ISO)"
+    ui || fail "no disc image (HP6_IMPORT_ISO)"
     ISO=$(/usr/bin/osascript -e "POSIX path of (choose file with prompt \"Choose your disc image of $TITLE (Xbox 360, USA):\" of type {\"iso\", \"public.iso-image\", \"public.data\"})" 2>/dev/null) || exit 0
   fi
   [ -f "$ISO" ] || fail "No such disc image: $ISO"
@@ -91,7 +91,7 @@ fi
 
 # 3. the game's program: recompiled, compiled, linked
 rm -rf "$WORK/game"
-bash "$KIT/mac/build_game.sh" "$KIT" "$GAME" "$TEMPLATE/Contents/Frameworks" "$WORK/game" "$WORK/hpootp" "$PROG" \
+bash "$KIT/mac/build_game.sh" "$KIT" "$GAME" "$TEMPLATE/Contents/Frameworks" "$WORK/game" "$WORK/hphbp" "$PROG" \
   || fail "Building the game failed."
 
 # 4. the icon, from the game's title image (none if that fails: the app still works)
@@ -101,9 +101,9 @@ bash "$KIT/mac/make_icon.sh" "$GAME/default.xex" "$ICON" || { echo "no icon (mac
 
 # 5. the app
 say 95 "Putting $TITLE in $DEST"
-bash "$KIT/mac/assemble_app.sh" "$WORK/hpootp" "$TEMPLATE" "$ICON" "$DEST/$APP_NAME" \
+bash "$KIT/mac/assemble_app.sh" "$WORK/hphbp" "$TEMPLATE" "$ICON" "$DEST/$APP_NAME" \
   || fail "Putting the app in $DEST failed."
-rm -rf "$WORK/game" "$WORK/hpootp" "$WORK/AppIcon.icns"   # the build's copy of the game's code goes; the game's files stay
+rm -rf "$WORK/game" "$WORK/hphbp" "$WORK/AppIcon.icns"   # the build's copy of the game's code goes; the game's files stay
 say 100 "Done: $TITLE is in $DEST"
 echo "installed: $DEST/$APP_NAME in $(( $(date +%s) - START )) s"
 ui && { sleep 1; open "$DEST/$APP_NAME"; }

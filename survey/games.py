@@ -162,31 +162,30 @@ GAMES = {
             0x82937570: 0xA8,
         },
     ),
-    # Harry Potter and the Order of the Phoenix (Xbox 360, USA; title 45410819),
-    # default.xex SHA-256 9c59b114... Sections from game-hp5/survey/xexsurvey.txt.
-    'hp5': dict(
-        config='config/hp5/hp5.toml',
-        switch_tables='config/hp5/switch_tables.toml',
-        switch_tables_inline='config/hp5/switch_tables_inline.toml',
-        survey='game-hp5/survey',
-        ppc='ppc-hp5',
-        text=(0x82110000, 0x826EB9C4),
-        pdata=(0x820DF600, 0x821038A8),
-        data=[(0x82000400, 0x820DF408), (0x826F0000, 0x82B1C1A4)],
+    # Harry Potter and the Half-Blood Prince (Xbox 360, USA; title 454107FA),
+    # default.xex SHA-256 95adcb79... Sections from game-hp6/survey/xexsurvey.txt.
+    'hp6': dict(
+        config='config/hp6/hp6.toml',
+        switch_tables='config/hp6/switch_tables.toml',
+        switch_tables_inline='config/hp6/switch_tables_inline.toml',
+        survey='game-hp6/survey',
+        ppc='ppc-hp6',
+        text=(0x821E0000, 0x8276BC74),
+        pdata=(0x821B1000, 0x821D5B90),
+        data=[(0x82001000, 0x821B0740), (0x82770000, 0x82DAD8DC)],
         drop=set(),
         add=[
-            # 0x8252027C (leaf, entered from 0x82520290): byte table 0x82003418,
-            # index r10 (cmplwi r10,26 at 0x8252028C), offsets*4 from 0x82520280.
-            dict(base=0x8252027C, r=10, labels=[0x82520280, 0x825203F4, 0x825203DC, 0x825203EC, 0x825203E4, 0x82520298, 0x825202C4, 0x825202E4, 0x825202EC, 0x825202EC, 0x825202FC, 0x82520304, 0x82520314, 0x82520334, 0x8252036C, 0x82520384, 0x82520384, 0x8252038C, 0x8252039C, 0x825203AC, 0x825203C4, 0x825203F8, 0x825203F8, 0x825203F4, 0x825203F4, 0x825203F4, 0x825203F4]),
-            # 0x825AE224: byte table 0x8200A0E0, index r10 = word & 63 (an
-            # opcode field); 9 offsets then 3 zero bytes (case 0) and float
-            # constants. Offsets from 0x825AE228.
-            dict(base=0x825AE224, r=10, labels=[0x825AE228, 0x825AE234, 0x825AE240, 0x825AE24C, 0x825AE258, 0x825AE264, 0x825AE270, 0x825AE27C, 0x825AE28C, 0x825AE228, 0x825AE228, 0x825AE228]),
-            # 0x82632604 (entered from 0x82632618): halfword table 0x820195A0,
-            # index r10 (cmplwi r10,26 at 0x82632614), offsets from 0x82632608.
-            dict(base=0x82632604, r=10, labels=[0x82632608, 0x82632620, 0x82632670, 0x82632758, 0x826327FC, 0x826328AC, 0x82632AE4, 0x82632BA8, 0x82632BF8, 0x82632C58, 0x82632CAC, 0x82632D20, 0x82632E64, 0x82632F14, 0x82632FB8, 0x82633200, 0x826330E0, 0x826334A8, 0x8263352C, 0x82633898, 0x82633D48, 0x82634508, 0x82634508, 0x826340B4, 0x826341B8, 0x82634324, 0x826343A0]),
+            # 0x823CF77C: byte table 0x82002930, index r10 = word & 63 (a shader
+            # microcode field, the same decoder as OotP's 0x825AE224); 9 offsets
+            # then 3 zero bytes (case 0) and float constants. Offsets*4 from
+            # 0x823CF780.
+            dict(base=0x823CF77C, r=10, labels=[0x823CF804, 0x823CF810, 0x823CF81C, 0x823CF828, 0x823CF834, 0x823CF840, 0x823CF84C, 0x823CF858, 0x823CF868, 0x823CF780, 0x823CF780, 0x823CF780]),
         ],
-        manual_bounds={},
+        manual_bounds={
+            # Debug stub: the 0x000000CC trap word and blr, no .pdata, reached
+            # by bl and from data (invalid_instructions skips the trap: patch 0012).
+            0x82524DD8: 0x8,
+        },
     ),
 }
 

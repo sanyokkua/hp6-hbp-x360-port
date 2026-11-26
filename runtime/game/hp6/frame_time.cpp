@@ -1,36 +1,35 @@
 // SpeedBreaker runtime. GPL-3.0-or-later (see COPYING).
 //
-// Harry Potter and the Order of the Phoenix: Settings > Display > Gameplay
+// Harry Potter and the Half-Blood Prince: Settings > Display > Gameplay
 // Frame Rate (30, the game's own, or 60) and the [perf] line's world stats
 // (game/frame_time.h). docs/PORTING.md section "60 fps" has the evidence.
 //
-// How the game keeps time (main thread, sub_8234F668's loop calls the
-// scheduler sub_8236A1D0 once an iteration):
-//   - Real time T: GetTickCount (KeTimeStampBundle, ms) as 48.16 fixed point,
-//     a frame's gap clamped to 100 ms. Clocks at 0x828E7470: +0 T, +8 the
-//     picture clock R, +16 the world clock L.
-//   - The world: while L <= T, one step of [0x828E7468] = 50 ms (the 20 Hz
-//     passed to the clock's init sub_8236A0E8, folded to a constant), at most
-//     one a call, L snapped to T when behind. The listener's first slot sends
-//     iMsgGSCRunningPreTick / GSCRunningTick / GSCRunningPostTick; every game
-//     system reads its dt from that step (22 sites: (int + frac/65536) *
-//     0.001 s), Havok too (sub_824176C8: hkWorld step sub_82514078 with it).
-//   - The picture: when R + [0x828E7460] <= L, R advances by that step (and
-//     is pulled up to the step before L when it fell behind); the game time
-//     drawn is interpolated between the last two world steps (sub_82369748),
-//     and the listener's second slot draws and presents (sub_82359120 ->
-//     sub_824040D0). That step is vblanks-a-picture [0x827F40FC] / the
-//     refresh [0x8278A318] * 1000 ms (sub_8236A0E8, sub_8236A440).
-//   - [0x827F40FC] is 2 in the levels (sub_823585F8 at boot) and 1 while a
-//     VP6 movie plays (sub_823781C0 sets it, sub_82378780 puts it back).
-//     sub_824040D0 turns it into D3D's present interval (2 -> TWO, else ONE)
-//     through SetRenderState_PresentInterval sub_82594318 (device +13444),
-//     and D3D's swap scheduler (sub_825A70F8) holds each picture to its
-//     vblank: that is the 30 fps lock.
+// How the game keeps time (main thread: sub_825697D0's loop calls
+// sub_825671A0, which calls the scheduler sub_82553EB0 once an iteration).
+// The same code as Order of the Phoenix's, with another world rate:
+//   - Real time T: GetTickCount (ms) as 48.16 fixed point, a frame's gap
+//     clamped to 100 ms. Clocks at 0x82A92698: +0 T, +8 the picture clock R,
+//     +16 the world clock L.
+//   - The world: while L <= T, one step of [0x82A92690] = 40 ms (the 25.0
+//     passed to the clock's init 0x8254D898; OotP's is 20), at most one a
+//     call, L snapped to T when behind. The listener's first slot runs the
+//     game's tick; in OotP every game system and Havok take their dt from
+//     that step (not checked site by site in HBP).
+//   - The picture: when R + [0x82A92688] <= L, R advances by that step (and is
+//     pulled up when it fell behind); the game time drawn is interpolated
+//     between the last two world steps, and the listener's second slot draws
+//     and presents (sub_824D6730). That step is vblanks-a-picture
+//     [0x8299C970] / the refresh [0x8283596C] * 1000 ms (worked out inline in
+//     sub_825548A8 and sub_82554D98).
+//   - [0x8299C970] is 2 in the levels (sub_825678F8 at boot) and 1 while a VP6
+//     movie plays (sub_825548A8 / sub_82554D98). sub_824D6730 turns it into
+//     D3D's present interval (2 -> TWO, else ONE) through
+//     SetRenderState_PresentInterval sub_823AC3B8 (device +13596): that is
+//     the 30 fps lock.
 //
 // So 60 needs two values changed and nothing else: interval ONE instead of
-// TWO, and a picture step of one vblank. The world, Havok and game time keep
-// their 50 ms step. Only the levels' 2 is touched: a movie's 1 is left alone.
+// TWO, and a picture step of one vblank. The world and game time keep their
+// 40 ms step. Only the levels' 2 is touched: a movie's 1 is left alone.
 #include <stdafx.h>
 #include <game/frame_time.h>
 #include <user/settings.h>
@@ -42,10 +41,10 @@
 
 namespace
 {
-    constexpr uint32_t kVblanksPerPicture = 0x827F40FC;  // int: 2 in levels, 1 for movies
-    constexpr uint32_t kRefreshHz = 0x8278A318;          // float: the video mode's (60)
-    constexpr uint32_t kPictureStep = 0x828E7460;        // 48.16 ms
-    constexpr uint32_t kClockReal = 0x828E7470;          // 48.16 ms: T
+    constexpr uint32_t kVblanksPerPicture = 0x8299C970;  // int: 2 in levels, 1 for movies
+    constexpr uint32_t kRefreshHz = 0x8283596C;          // float: the video mode's (60)
+    constexpr uint32_t kPictureStep = 0x82A92688;        // 48.16 ms
+    constexpr uint32_t kClockReal = 0x82A92698;          // 48.16 ms: T
     constexpr uint32_t kClockPicture = kClockReal + 8;   // R
     constexpr uint32_t kClockWorld = kClockReal + 16;    // L
     constexpr uint32_t kPresentIntervalTwo = 2;          // D3DPRESENT_INTERVAL_TWO
@@ -71,8 +70,8 @@ namespace
         return f;
     }
 
-    // The picture step for this many 60 Hz vblanks, as sub_8236A440 works it
-    // out (single precision: fdivs, fmuls 1000, fctiwz; the fraction * 65536
+    // The picture step for this many 60 Hz vblanks, as the game works it
+    // out (sub_825548A8) (single precision: fdivs, fmuls 1000, fctiwz; the fraction * 65536
     // by fctidz), so the original 2 gives the game's own value bit for bit.
     uint64_t PictureStep(uint32_t vblanks, float hz)
     {
@@ -83,20 +82,20 @@ namespace
     }
 }
 
-// D3D's SetRenderState(D3DRS_PRESENTINTERVAL) (stw r4,13444(r3)). The game's
-// present (sub_824040D0) asks for TWO when [0x827F40FC] is 2.
-PPC_FUNC_IMPL(__imp__sub_82594318);
-PPC_FUNC(sub_82594318)
+// D3D's SetRenderState(D3DRS_PRESENTINTERVAL) (stw r4,13596(r3)). The game's
+// present (sub_824D6730) asks for TWO when [0x8299C970] is 2.
+PPC_FUNC_IMPL(__imp__sub_823AC3B8);
+PPC_FUNC(sub_823AC3B8)
 {
     if (ctx.r4.u32 == kPresentIntervalTwo && OneVblankPictures())
         ctx.r4.u64 = kPresentIntervalOne;
-    __imp__sub_82594318(ctx, base);
+    __imp__sub_823AC3B8(ctx, base);
 }
 
 // The scheduler (once a main-loop iteration): the levels' picture step set
 // to the vblanks wanted before it runs, then what it did counted.
-PPC_FUNC_IMPL(__imp__sub_8236A1D0);
-PPC_FUNC(sub_8236A1D0)
+PPC_FUNC_IMPL(__imp__sub_82553EB0);
+PPC_FUNC(sub_82553EB0)
 {
     if (PPC_LOAD_U32(kVblanksPerPicture) == 2)
     {
@@ -117,7 +116,7 @@ PPC_FUNC(sub_8236A1D0)
     const int64_t world0 = int64_t(PPC_LOAD_U64(kClockWorld));
     const int64_t picture0 = int64_t(PPC_LOAD_U64(kClockPicture));
     const int64_t pictureStep = int64_t(PPC_LOAD_U64(kPictureStep));
-    __imp__sub_8236A1D0(ctx, base);
+    __imp__sub_82553EB0(ctx, base);
     const int64_t world1 = int64_t(PPC_LOAD_U64(kClockWorld));
     const int64_t picture1 = int64_t(PPC_LOAD_U64(kClockPicture));
 
@@ -140,8 +139,8 @@ PPC_FUNC(sub_8236A1D0)
 namespace game
 {
     // frames: pictures (picture-clock ticks); noStep: pictures with no world
-    // step since the one before (2 of 3 at 60 fps, 1 of 3 at 30: the world
-    // runs at 20 Hz); multiStep: 2+ steps (the pictures fell a step behind);
+    // step since the one before (about 7 of 12 at 60 fps, 1 of 6 at 30: the world
+    // runs at 25 Hz); multiStep: 2+ steps (the pictures fell a step behind);
     // snapped: the picture clock pulled up to the world's.
     FrameTimeStats GetFrameTimeStats()
     {

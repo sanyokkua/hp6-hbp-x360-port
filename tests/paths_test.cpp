@@ -58,15 +58,15 @@ int main()
     CHECK(!local.empty() && local.is_absolute(), "LocalAppData: %s", local.string().c_str());
     if (const char* env = std::getenv("LOCALAPPDATA"))
         CHECK(fs::path(env) == local, "the shell's LocalAppData %s isn't %%LOCALAPPDATA%% %s", local.string().c_str(), env);
-    CHECK(GetUserPath() == local / "Harry Potter and the Order of the Phoenix", "data %s", Show(GetUserPath()).c_str());
-    CHECK(GetCachePath() == local / "Harry Potter and the Order of the Phoenix" / "Cache", "cache %s", Show(GetCachePath()).c_str());
+    CHECK(GetUserPath() == local / "Harry Potter and the Half-Blood Prince", "data %s", Show(GetUserPath()).c_str());
+    CHECK(GetCachePath() == local / "Harry Potter and the Half-Blood Prince" / "Cache", "cache %s", Show(GetCachePath()).c_str());
     CHECK(GetUserPath().string().find("home-from-git-bash") == std::string::npos, "HOME was used");
 #elif defined(__APPLE__)
-    CHECK(GetUserPath() == home / "Library/Application Support" / "Harry Potter and the Order of the Phoenix", "data %s", Show(GetUserPath()).c_str());
-    CHECK(GetCachePath() == home / "Library/Caches" / "Harry Potter and the Order of the Phoenix", "cache %s", Show(GetCachePath()).c_str());
+    CHECK(GetUserPath() == home / "Library/Application Support" / "Harry Potter and the Half-Blood Prince", "data %s", Show(GetUserPath()).c_str());
+    CHECK(GetCachePath() == home / "Library/Caches" / "Harry Potter and the Half-Blood Prince", "cache %s", Show(GetCachePath()).c_str());
 #else
-    CHECK(GetUserPath() == home / ".local/share" / "hp5-ootp", "data %s", Show(GetUserPath()).c_str());
-    CHECK(GetCachePath() == home / ".cache" / "hp5-ootp", "cache %s", Show(GetCachePath()).c_str());
+    CHECK(GetUserPath() == home / ".local/share" / "hp6-hbp", "data %s", Show(GetUserPath()).c_str());
+    CHECK(GetCachePath() == home / ".cache" / "hp6-hbp", "cache %s", Show(GetCachePath()).c_str());
 #endif
 
     printf("2. XDG_DATA_HOME=%s XDG_CACHE_HOME=%s\n", data.string().c_str(), cache.string().c_str());
@@ -75,8 +75,8 @@ int main()
     printf("   data:  %s\n   cache: %s\n", Show(GetUserPath()).c_str(), Show(GetCachePath()).c_str());
 #if defined(__APPLE__)
     // macOS ignores them (only iOS takes them); the HOME-based folders stay.
-    CHECK(GetUserPath() == home / "Library/Application Support" / "Harry Potter and the Order of the Phoenix", "data %s", Show(GetUserPath()).c_str());
-    CHECK(GetCachePath() == home / "Library/Caches" / "Harry Potter and the Order of the Phoenix", "cache %s", Show(GetCachePath()).c_str());
+    CHECK(GetUserPath() == home / "Library/Application Support" / "Harry Potter and the Half-Blood Prince", "data %s", Show(GetUserPath()).c_str());
+    CHECK(GetCachePath() == home / "Library/Caches" / "Harry Potter and the Half-Blood Prince", "cache %s", Show(GetCachePath()).c_str());
 #else
     CHECK(GetUserPath() == data / kUserFolderName, "data %s", Show(GetUserPath()).c_str());
     CHECK(GetCachePath() == cache / kUserFolderName, "cache %s", Show(GetCachePath()).c_str());
@@ -86,7 +86,7 @@ int main()
     printf("3. XDG_DATA_HOME only: the cache goes inside it (a sandbox keeps everything)\n");
     Set("XDG_CACHE_HOME", nullptr);
     printf("   cache: %s\n", Show(GetCachePath()).c_str());
-    CHECK(GetCachePath() == data / "Harry Potter and the Order of the Phoenix" / "Cache", "cache %s", Show(GetCachePath()).c_str());
+    CHECK(GetCachePath() == data / "Harry Potter and the Half-Blood Prince" / "Cache", "cache %s", Show(GetCachePath()).c_str());
 #endif
 
     printf(g_failures ? "%d failure(s)\n" : "all passed\n", g_failures);

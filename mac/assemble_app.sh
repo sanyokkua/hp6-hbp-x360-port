@@ -7,8 +7,8 @@ set -euo pipefail
 BIN="$1" TEMPLATE="$2" ICON="$3" APP="$4"
 rm -rf "$APP.part"
 cp -R "$TEMPLATE" "$APP.part"
-cp "$BIN" "$APP.part/Contents/MacOS/hpootp"
-chmod 755 "$APP.part/Contents/MacOS/hpootp"
+cp "$BIN" "$APP.part/Contents/MacOS/hphbp"
+chmod 755 "$APP.part/Contents/MacOS/hphbp"
 [[ "$ICON" == - ]] || cp "$ICON" "$APP.part/Contents/Resources/AppIcon.icns"
 codesign --force --sign - "$APP.part" >/dev/null
 codesign --verify --deep --strict "$APP.part"

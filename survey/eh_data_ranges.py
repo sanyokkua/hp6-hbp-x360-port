@@ -6,8 +6,8 @@ MSVC for Xbox 360 puts 8 bytes in .text right before every function whose
 as code and makes an overlapping bogus function, whose jump tables then
 "jump outside" it. This writes them as data_ranges.
 
-    SB_GAME=hp5 python3 survey/eh_data_ranges.py          # report
-    SB_GAME=hp5 python3 survey/eh_data_ranges.py --write  # update the config
+    SB_GAME=hp6 python3 survey/eh_data_ranges.py          # report
+    SB_GAME=hp6 python3 survey/eh_data_ranges.py --write  # update the config
 """
 import struct, sys
 sys.path.insert(0, 'survey')

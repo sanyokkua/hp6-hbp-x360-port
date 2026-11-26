@@ -23,9 +23,9 @@ file(GLOB_RECURSE RUNTIME_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/
 list(FILTER RUNTIME_SOURCES EXCLUDE REGEX "/thirdparty/")
 # The game's own code (SB_GAME, top-level CMakeLists.txt): game/*.h is the
 # interface the engine calls (game/ultrawide.h, game/frame_time.h, ...);
-# game/hp5/*.cpp implements it for Harry Potter and the Order of the Phoenix
+# game/hp6/*.cpp implements it for Harry Potter and the Half-Blood Prince
 # (frame_time.cpp, xapi_threads.cpp; game_stubs.cpp answers the rest "off") and
-# kernel/import_stubs_hp5.cpp stubs the imports only it uses
+# kernel/import_stubs_hp6.cpp stubs the imports only it uses
 # (scripts/gen_import_stubs.py).
 # The platform layer (platform/*.h): Windows' implementation in
 # platform/win32, everyone else's in platform/posix.
@@ -70,13 +70,13 @@ else()
     add_executable(SpeedBreaker ${RUNTIME_SOURCES})
 endif()
 target_include_directories(SpeedBreaker PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/kernel)
-# SB_GAME_HP5: no NFS macro (SB_GAME_CARBON/_PROSTREET/_UNDERCOVER/_MW) is
+# SB_GAME_HP6: no NFS macro (SB_GAME_CARBON/_PROSTREET/_UNDERCOVER/_MW) is
 # defined, and the sources have none left.
-target_compile_definitions(SpeedBreaker PRIVATE SB_GAME_HP5=1)
-# The Mac program is "hpootp" (the app's Contents/MacOS/hpootp, as the HP Xbox
+target_compile_definitions(SpeedBreaker PRIVATE SB_GAME_HP6=1)
+# The Mac program is "hphbp" (the app's Contents/MacOS/hphbp, as the HP Xbox
 # ports' hpgof, hppoa, ...); the CMake target keeps the runtime's name.
 if(APPLE AND NOT IOS)
-    set_target_properties(SpeedBreaker PROPERTIES OUTPUT_NAME hpootp)
+    set_target_properties(SpeedBreaker PROPERTIES OUTPUT_NAME hphbp)
 endif()
 find_package(SDL3 REQUIRED CONFIG)
 if(IOS)
@@ -238,8 +238,8 @@ if(WIN32)
     # /PDBALTPATH: the debug record names SpeedBreaker.pdb alone, not the
     # folder it was built in.
     # The exe's name is the game's (game/game_info.h SB_WINDOWS_EXE),
-    # HP5-OotP.exe, with its .pdb and .map named the same way.
-    set(SB_WINDOWS_EXE_NAME HP5-OotP)
+    # HP6-HBP.exe, with its .pdb and .map named the same way.
+    set(SB_WINDOWS_EXE_NAME HP6-HBP)
     set_target_properties(SpeedBreaker PROPERTIES OUTPUT_NAME ${SB_WINDOWS_EXE_NAME})
     target_link_options(SpeedBreaker PRIVATE /STACK:8388608 /DEBUG /PDBALTPATH:${SB_WINDOWS_EXE_NAME}.pdb /OPT:REF /OPT:NOICF /INCREMENTAL:NO /MANIFEST:NO
         /MAP:$<TARGET_FILE_DIR:SpeedBreaker>/${SB_WINDOWS_EXE_NAME}.map)

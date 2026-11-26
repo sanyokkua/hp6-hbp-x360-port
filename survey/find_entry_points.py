@@ -17,6 +17,10 @@ _cfg = open(CFG).read()
 _configured = set(int(x, 16) for x in re.findall(r'0x([0-9A-F]+)', _cfg.split('secondary_entries = [')[1].split(']')[0])) \
     if 'secondary_entries = [' in _cfg else set()
 fnstarts = set(int(x, 16) for x in re.findall(r'\{ 0x([0-9A-F]+),', open(G['ppc'] + '/ppc_func_mapping.cpp').read())) - _configured
+# Functions the config names (functions = [...]) are starts whatever the
+# previous run listed: HBP's 0xCC + blr debug stub 0x82524DD8 was listed as a
+# secondary entry, then given bounds, and came back on every rerun.
+fnstarts |= set(int(x, 16) for x in re.findall(r'\{ address = 0x([0-9A-F]+),', _cfg))
 labels = set()
 for t in tomllib.load(open(G['switch_tables'], 'rb'))['switch']:
     labels |= set(t['labels'])

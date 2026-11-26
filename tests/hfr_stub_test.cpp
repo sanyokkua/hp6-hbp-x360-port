@@ -1,11 +1,11 @@
 // SpeedBreaker runtime. GPL-3.0-or-later (see COPYING).
 //
-// The game's Smooth Motion stub (game/hp5/game_stubs.cpp) defines every
+// The game's Smooth Motion stub (game/hp6/game_stubs.cpp) defines every
 // function game/hfr.h declares in namespace hfr: a declaration the shared
 // code calls without a definition breaks the link, and only where the call
 // is compiled (NFS: Carbon's merge linked on the Mac and failed on SteamOS,
 // 2026-10-26).
-//   hfr_stub_test <game/hfr.h> <game/hp5/game_stubs.cpp>
+//   hfr_stub_test <game/hfr.h> <game/hp6/game_stubs.cpp>
 #include <cstdio>
 #include <fstream>
 #include <regex>
@@ -52,7 +52,7 @@ int main(int argc, char** argv)
 {
     if (argc != 3)
     {
-        fprintf(stderr, "usage: hfr_stub_test <game/hfr.h> <game/hp5/game_stubs.cpp>\n");
+        fprintf(stderr, "usage: hfr_stub_test <game/hfr.h> <game/hp6/game_stubs.cpp>\n");
         return 2;
     }
     const std::string header = NoComments(HfrBlock(Read(argv[1])));
@@ -73,7 +73,7 @@ int main(int argc, char** argv)
     for (const auto& name : declared)
         if (!defined.count(name))
         {
-            fprintf(stderr, "FAIL: hfr::%s is declared in game/hfr.h but not defined in game/hp5/game_stubs.cpp\n", name.c_str());
+            fprintf(stderr, "FAIL: hfr::%s is declared in game/hfr.h but not defined in game/hp6/game_stubs.cpp\n", name.c_str());
             failures++;
         }
     if (declared.size() < 10)

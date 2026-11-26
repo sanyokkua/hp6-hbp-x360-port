@@ -3,12 +3,12 @@
 # releases do): FFmpeg 7.1.1 as released + this project's patch + the build script with its configure options, and
 # libmspack as XenonRecomp carries it. The rest of the kit's source (GPL-3.0-or-later and the permissive parts) is this
 # repository at the release's tag.
-#   tools/make_source_archive.sh  -> build/dmg/Harry-Potter-Order-of-the-Phoenix-<version>-third-party-source.tar.xz (+ .sha256)
+#   tools/make_source_archive.sh  -> build/dmg/Harry-Potter-Half-Blood-Prince-<version>-third-party-source.tar.xz (+ .sha256)
 # Needs FFmpeg's archive from scripts/macos/build_deps.sh (build/deps/downloads; downloaded and checked if missing).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 VERSION="$(cat VERSION)"
-NAME="Harry-Potter-Order-of-the-Phoenix-$VERSION-third-party-source"
+NAME="Harry-Potter-Half-Blood-Prince-$VERSION-third-party-source"
 OUT=build/dmg; STAGE="$OUT/src-stage"; DIR="$STAGE/$NAME"
 FF=ffmpeg-7.1.1.tar.xz
 FF_SHA=733984395e0dbbe5c046abda2dc49a5544e7e0e1e2366bba849222ae9e3a03b1   # scripts/macos/build_deps.sh's pin
@@ -22,7 +22,7 @@ rm -rf "$STAGE" && mkdir -p "$DIR/ffmpeg" "$DIR/libmspack"
 cp "$FF_FILE" patches/ffmpeg/*.patch scripts/build_ffmpeg_xma.sh "$DIR/ffmpeg/"
 cp -R thirdparty/XenonRecomp/thirdparty/libmspack/. "$DIR/libmspack/"
 cat > "$DIR/README.txt" <<TXT
-Harry Potter and the Order of the Phoenix for Mac $VERSION - source code of the LGPL components
+Harry Potter and the Half-Blood Prince for Mac $VERSION - source code of the LGPL components
 ==============================================================================================
 
 The installer's kit carries two LGPL libraries by others, linked into the game on the player's Mac.
@@ -37,7 +37,7 @@ libmspack/                 libmspack (LGPL-2.1), as XenonRecomp carries it; its 
                            compiled into the runtime and into XenonRecomp
 
 The rest of the kit's source (GPL-3.0-or-later, and the permissive licences in THIRD_PARTY_NOTICES.md) is the
-project's repository at the tag v$VERSION: https://github.com/sanyokkua/hp5-ootp-x360-port
+project's repository at the tag v$VERSION: https://github.com/sanyokkua/hp6-hbp-x360-port
 TXT
 # reproducible-ish: fixed owner and order
 (cd "$STAGE" && COPYFILE_DISABLE=1 tar --uid 0 --gid 0 --uname root --gname wheel -cf - "$NAME" | xz -9 -T0 > "../$NAME.tar.xz")

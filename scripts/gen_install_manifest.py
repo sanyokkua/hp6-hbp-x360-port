@@ -1,11 +1,11 @@
-"""Write runtime/install/manifest_hp5.inc: the file list the installer checks a
+"""Write runtime/install/manifest_hp6.inc: the file list the installer checks a
 user's disc against (relative path, size, SHA-256 of every file).
 
-    python3 scripts/gen_install_manifest.py game-hp5/files
+    python3 scripts/gen_install_manifest.py game-hp6/files
 
-Harry Potter and the Order of the Phoenix (USA, title 45410819): the disc's
-seven game files (data.big, data2.big, data3.big, default.xex, movies.big,
-movies2.big, music.big); the $SystemUpdate folder is the console's, not the
+Harry Potter and the Half-Blood Prince (USA, title 454107FA): the disc's
+game files (data.big, data2.big, default.xex, movies.big, music.big and the
+135 saves/**/*.auto chapter checkpoints); the $SystemUpdate folder is the console's, not the
 game's, and is left out (the installer copies only the files listed).
 
 Run it over a known-good extracted dump (extract-xiso output), or over a list
@@ -31,7 +31,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GAMES = {
-    'hp5': ('config/hp5/hp5.toml', 'runtime/install/manifest_hp5.inc'),
+    'hp6': ('config/hp6/hp6.toml', 'runtime/install/manifest_hp6.inc'),
 }
 SKIP_DIRS = {'$SystemUpdate'}  # the console's system update, not the game's
 FORMAT = 1                        # bump if the meaning of the entries changes
@@ -75,14 +75,14 @@ def sha256_of(path, done, total):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('game_dir', type=pathlib.Path, nargs='?', help='extracted disc (default.xex, *.big)')
-    ap.add_argument('--game', choices=sorted(GAMES), default=os.environ.get('SB_GAME', 'hp5'),
-                    help='the game the manifest is for (default: $SB_GAME, else hp5)')
+    ap.add_argument('--game', choices=sorted(GAMES), default=os.environ.get('SB_GAME', 'hp6'),
+                    help='the game the manifest is for (default: $SB_GAME, else hp6)')
     ap.add_argument('-o', '--out', type=pathlib.Path, help='default: the game\'s runtime/install/manifest*.inc')
     ap.add_argument('--tsv', type=pathlib.Path, help="the disc's file list (path, size, SHA-256) instead of game_dir")
     ap.add_argument('--xex', type=pathlib.Path, help="with --tsv: the disc's default.xex (for its title ID)")
     ap.add_argument('--config', type=pathlib.Path,
                     help="the XenonRecomp config naming the default.xex SHA-256 (default: the game's, "
-                    'config/hp5/hp5.toml)')
+                    'config/hp6/hp6.toml)')
     ap.add_argument('--expect-xex', help='required default.xex SHA-256 (default: from --config)')
     args = ap.parse_args()
     config, out = GAMES[args.game]

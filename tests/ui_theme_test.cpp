@@ -54,12 +54,12 @@ namespace
 
     void Colours()
     {
-        printf("gold and purple\n");
-        CHECK(Near(ui::theme::kAccent.r, 0xF5 / 255.0f) && Near(ui::theme::kAccent.g, 0xC5 / 255.0f) && Near(ui::theme::kAccent.b, 0x42 / 255.0f),
-            "strokes: #F5C542 (gold)");
-        CHECK(Near(ui::theme::kAccentFill.r, 0x8A / 255.0f) && Near(ui::theme::kAccentFill.g, 0x5C / 255.0f) && Near(ui::theme::kAccentFill.b, 0xF5 / 255.0f),
-            "fills: #8A5CF5 (purple)");
-        CHECK(ui::theme::kAccentFill.b > ui::theme::kAccentFill.g + 0.3f, "purple fills");
+        printf("silver and green\n");
+        CHECK(Near(ui::theme::kAccent.r, 0xC9 / 255.0f) && Near(ui::theme::kAccent.g, 0xD6 / 255.0f) && Near(ui::theme::kAccent.b, 0xDF / 255.0f),
+            "strokes: #C9D6DF (silver)");
+        CHECK(Near(ui::theme::kAccentFill.r, 0x2E / 255.0f) && Near(ui::theme::kAccentFill.g, 0x9E / 255.0f) && Near(ui::theme::kAccentFill.b, 0x62 / 255.0f),
+            "fills: #2E9E62 (green)");
+        CHECK(ui::theme::kAccentFill.g > ui::theme::kAccentFill.r + 0.3f, "green fills");
         CHECK(ui::theme::FromHex(0x48E0E0).g == 0xE0 / 255.0f && ui::theme::FromHex(0x0000FF).b == 1.0f && ui::theme::FromHex(0xFF0000).g == 0.0f,
             "FromHex");
     }

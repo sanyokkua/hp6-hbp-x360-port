@@ -32,23 +32,23 @@
 // never both hold a SpeedBreaker.exe: Most Wanted's stays SpeedBreaker.exe.
 // SB_WINDOWS_LOGS is where Windows' message boxes say the log is (the data
 // folder of user/paths.h kUserFolderName, as %LOCALAPPDATA% shows it).
-// SB_GAME=hp5 (the only game of this repository): Harry Potter and the
-// Order of the Phoenix, the USA Xbox 360 release (title 45410819). Check
+// SB_GAME=hp6 (the only game of this repository): Harry Potter and the
+// Half-Blood Prince, the USA Xbox 360 release (title 454107FA). Check
 // for Updates asks SB_GITHUB_REPO's releases (SB_HAS_RELEASES, below).
-#define SB_GAME_TITLE "HP: Order of the Phoenix"
-#define SB_GAME_NAME "Harry Potter and the Order of the Phoenix"
+#define SB_GAME_TITLE "HP: Half-Blood Prince"
+#define SB_GAME_NAME "Harry Potter and the Half-Blood Prince"
 #define SB_GAME_RELEASE "the USA Xbox 360 release"
 #define SB_GAME_AUTO_RESOLUTION "Auto: from the screen and the GPU (1440p: 1.5x on an integrated GPU such as a Mac's, 2x on a dedicated one)."
 #define SB_GAME_GAMMA_OFF "Off: the flatter picture, without the ramp."
 #define SB_GAME_UNSUPPORTED " Other editions of the game (other regions) aren't supported yet."
-#define SB_GAME_SUPPORTED_DISC "This port supports the USA Xbox 360 release of Harry Potter and the Order of the Phoenix. Other editions aren't supported yet."
-#define SB_APP_NAME "Harry Potter and the Order of the Phoenix"
-#define SB_GITHUB_REPO "sanyokkua/hp5-ootp-x360-port"
-#define SB_FILE_PREFIX "hp5-ootp"
-#define SB_WINDOWS_EXE "HP5-OotP.exe"
-#define SB_WINDOWS_LOGS "%LOCALAPPDATA%\\Harry Potter and the Order of the Phoenix\\logs"
-#define SB_IOS_APP_NAME "Harry Potter and the Order of the Phoenix"
+#define SB_GAME_SUPPORTED_DISC "This port supports the USA Xbox 360 release of Harry Potter and the Half-Blood Prince. Other editions aren't supported yet."
+#define SB_APP_NAME "Harry Potter and the Half-Blood Prince"
+#define SB_GITHUB_REPO "sanyokkua/hp6-hbp-x360-port"
+#define SB_FILE_PREFIX "hp6-hbp"
+#define SB_WINDOWS_EXE "HP6-HBP.exe"
+#define SB_WINDOWS_LOGS "%LOCALAPPDATA%\\Harry Potter and the Half-Blood Prince\\logs"
+#define SB_IOS_APP_NAME "Harry Potter and the Half-Blood Prince"
 
 #ifndef SB_HAS_RELEASES
-#define SB_HAS_RELEASES 1  // Check for Updates asks SB_GITHUB_REPO's releases
+#define SB_HAS_RELEASES 0  // no GitHub repository yet: Check for Updates is hidden (1 once it exists)
 #endif
