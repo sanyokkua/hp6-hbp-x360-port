@@ -127,4 +127,10 @@ Also seen in that log: on a first run (empty shader cache) 149 frames skipped dr
   1024 code windows); a DMG with a 64 KB slice of `.text` fails it (12 windows found).
 - Clean install from the mounted DMG in a throwaway HOME: 56 s on an M1 Pro (copy, recompile, compile, link), 141
   files in the player folder (with `saves/`); the installed app starts from there and reaches the menus.
-- Not published: no GitHub repository yet (`SB_HAS_RELEASES 0`). Screenshots are to be taken for the release.
+- Not published: no GitHub repository yet (`SB_HAS_RELEASES 0`).
+- After section 8 (2026-11-27): the owner played from the Burrow to the castle (feast, common room, the way to Potions)
+  with no glitch seen in a 17-minute recording. Screenshots (`docs/screenshots/`): presented frames of scripted dev
+  runs from the owner's saves at the default settings (2560x1440, the 28-px side bars cropped, 1600 wide, `cwebp -q
+  82`); the settings menu by `NFSMW_UI_KEYS="...:F1,...:Shot"`. Rebuilt DMG: `dmg_no_game_code` PASS, `publish_check`
+  PASS (1441 files); clean install from the mounted DMG 95 s (other builds running; 56 s before), the installed app
+  from its player folder reached the Hogwarts profile at 30 fps (world 120 frames, 20 without a step) with no report.
