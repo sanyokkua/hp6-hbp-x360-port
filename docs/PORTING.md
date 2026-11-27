@@ -94,9 +94,29 @@ left part of the depth and colour from earlier frames uncleared:
 
 Backport candidate: OotP and the NFS 360 ports have the same `v1 + v2 - v0` shader (Xenia handles both orders).
 
+## 8. Draws only in the right half of the screen were never drawn (fixed)
+
+The owner's 60 fps play-test: blinking and vanishing models (Harry and his broom while flying), flat grey or pale
+patches over the river and pond, the grey wedge in the Burrow cutscene. One cause. Under MSAA HBP's D3D renders the
+scene as two tiles, the left half and the right half (window offset x -640), and gives each draw the bin mask of the
+tiles it touches (predicated packets; tile 0 selects bins `0x80000003`, tile 1 `0xC`; draws `0xA2` left, `0xA8` right,
+`0xAA` both). The renderer draws untiled: tile 0 draws the whole target and later tiles are skipped. A right-only
+draw was skipped in tile 0 by its predicate and in tile 1 by the renderer: never drawn (5,349 of 8,034 flying frames
+lost up to 159 draws). The grey wedge was the sky dome (ps `d0782774af3b5e07`) showing through the missing tree, reeds
+and bank: not water, as section Open had guessed.
+
+Fix: `gpu/tile_predicate.h` (`tests/tile_predicate_test.cpp`): in the tile the renderer draws untiled
+(`renderer::DrawsEveryTile`), a predicated draw runs when its mask selects any bin; state packets, resolves and waits
+keep the console's rule, a predicated swap is still skipped. A/B at 1x and 2x: the wedge is gone, Harry stays on
+screen. 60 fps holds, GPU time unchanged (about 14 ms a frame in the flying lesson). Alpha-to-coverage is not used by
+HBP (RB_COLORCONTROL never sets it). Backport check for OotP and the NFS 360 ports: one run with a predicate log
+(only games that give draws per-tile masks are affected).
+
+Also seen in that log: on a first run (empty shader cache) 149 frames skipped draws while their pipelines compiled
+(by design; the disk cache removes it on later runs).
+
 ## Open
 
-- A flat grey triangle at the right edge of the Burrow scene (being checked).
 - `guest_time_test` and `swapchain_use_test` fail now and then under a parallel ctest (timing; they pass alone).
 
 ## 7. Release 0.1.0 (prepared 2026-11-27, not published)

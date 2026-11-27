@@ -16,7 +16,8 @@ intro movie and cutscenes, into the Burrow and the flying lesson, with saving an
 - A settings menu over the game: Back + Start on a controller, F1 or Cmd+, on the keyboard. Every row says what it
   changes.
 - Controllers that macOS knows (Xbox, PlayStation, MFi) and the keyboard.
-- Fixed on the way: a hang at the first logo, the 3D showing only in a slanted band in menus and levels, and a rare
-  crash after a long pause in drawing.
+- Fixed on the way: a hang at the first logo, the 3D showing only in a slanted band in menus and levels, objects in
+  the right half of the screen missing or blinking (Harry and his broom, trees, reeds, river banks; grey patches of sky
+  where they should be), and a rare crash after a long pause in drawing.
 - Known limits: only the opening chapter (the Burrow) is played through; Hogwarts, the lessons, Quidditch matches,
   potions and duels aren't tested yet. Vibration is passed to the controller but wasn't checked.
