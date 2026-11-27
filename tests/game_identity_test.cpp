@@ -53,7 +53,7 @@ namespace
     {
         CHECK(std::string_view(SB_APP_NAME) == "Harry Potter and the Half-Blood Prince", "%s", SB_APP_NAME);
         CHECK(std::string_view(SB_GAME_NAME) == "Harry Potter and the Half-Blood Prince", "%s", SB_GAME_NAME);
-        CHECK(SB_HAS_RELEASES == 0, "Check for Updates hidden until the GitHub repository exists");
+        CHECK(SB_HAS_RELEASES == 1, "Check for Updates asks the GitHub releases");
         CHECK(std::string_view(SB_FILE_PREFIX) == "hp6-hbp", "%s", SB_FILE_PREFIX);
         CHECK(std::string_view(install::kPickedSubfolder) == "Half-Blood Prince Game", "%s", install::kPickedSubfolder);
         CHECK(std::string_view(SB_GAME_SUPPORTED_DISC).find("USA Xbox 360 release") != std::string_view::npos, "%s",

@@ -3,7 +3,7 @@
 *Harry Potter and the Half-Blood Prince* (EA UK / Electronic Arts, 2009), the Xbox 360 version, ported to run natively
 on Apple Silicon Macs.
 
-**Version 0.1.0, prepared and not released yet** (the installer DMG comes with a release). Played from a new game through
+**Version 0.1.0** ([Releases](https://github.com/sanyokkua/hp6-hbp-x360-port/releases)). Played from a new game through
 the logos, the intro movie and cutscenes, the Burrow, the flying tutorial and the garden potions, Diagon Alley, the
 Hogwarts Express and the walk with Luna to Hogwarts, the welcome feast and the castle, with saving and Continue. It runs at the game's own 30 fps or at 60 fps in levels, at up to 3x the console's resolution, with the
 game's own movies, music and speech. It installs the series' way: the installer builds the game on your Mac from your

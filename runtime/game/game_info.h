@@ -50,5 +50,5 @@
 #define SB_IOS_APP_NAME "Harry Potter and the Half-Blood Prince"
 
 #ifndef SB_HAS_RELEASES
-#define SB_HAS_RELEASES 0  // no GitHub repository yet: Check for Updates is hidden (1 once it exists)
+#define SB_HAS_RELEASES 1  // Check for Updates asks SB_GITHUB_REPO's releases
 #endif

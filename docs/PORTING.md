@@ -11,7 +11,7 @@ write watch's neighbours and the edge snap.
 - The identity changed (SB_GAME `hp6`; title 454107FA; `hphbp`; `io.github.sanyokkua.hp6hbp`; the player folder
   `~/Library/Application Support/Harry Potter and the Half-Blood Prince`; installer variables `HP6_*`). The
   runtime's environment variables keep their `NFSMW_` names. Theme: silver strokes, green fills (the HBP cover).
-- Check for Updates is hidden (`SB_HAS_RELEASES 0`) until the GitHub repository exists.
+- Check for Updates was hidden (`SB_HAS_RELEASES 0`) until the GitHub repository existed; on for the release.
 - The copied tool builds (`tools/XenonRecomp/build`, `build/deps`) named the OotP folder in absolute paths: a rebuild
   of the copy compiled OotP's sources. They are rebuilt from scratch (`scripts/setup_tools.sh`,
   `scripts/macos/build_deps.sh`). Lesson: never copy CMake build folders between repositories.
@@ -119,7 +119,7 @@ Also seen in that log: on a first run (empty shader cache) 149 frames skipped dr
 
 - `guest_time_test` and `swapchain_use_test` fail now and then under a parallel ctest (timing; they pass alone).
 
-## 7. Release 0.1.0 (prepared 2026-11-27, not published)
+## 7. Release 0.1.0 (2026-11-27)
 
 - 60 fps: the hook works as in OotP; at 30 and 60 fps 1 in 6 and 7 in 12 pictures have no world step (25 Hz world,
   same game speed). Overlay: OotP's audited rows; nothing in them is OotP-specific.
@@ -127,7 +127,7 @@ Also seen in that log: on a first run (empty shader cache) 149 frames skipped dr
   1024 code windows); a DMG with a 64 KB slice of `.text` fails it (12 windows found).
 - Clean install from the mounted DMG in a throwaway HOME: 56 s on an M1 Pro (copy, recompile, compile, link), 141
   files in the player folder (with `saves/`); the installed app starts from there and reaches the menus.
-- Not published: no GitHub repository yet (`SB_HAS_RELEASES 0`).
+- Published 2026-11-27 as sanyokkua/hp6-hbp-x360-port `v0.1.0` (Check for Updates on).
 - After section 8 (2026-11-27): the owner played from the Burrow to the castle (feast, common room, the way to Potions)
   with no glitch seen in a 17-minute recording. Screenshots (`docs/screenshots/`): presented frames of scripted dev
   runs from the owner's saves at the default settings (2560x1440, the 28-px side bars cropped, 1600 wide, `cwebp -q
