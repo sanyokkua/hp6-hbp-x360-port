@@ -98,3 +98,13 @@ Backport candidate: OotP and the NFS 360 ports have the same `v1 + v2 - v0` shad
 
 - A flat grey triangle at the right edge of the Burrow scene (being checked).
 - `guest_time_test` and `swapchain_use_test` fail now and then under a parallel ctest (timing; they pass alone).
+
+## 7. Release 0.1.0 (prepared 2026-11-27, not published)
+
+- 60 fps: the hook works as in OotP; at 30 and 60 fps 1 in 6 and 7 in 12 pictures have no world step (25 Hz world,
+  same game speed). Overlay: OotP's audited rows; nothing in them is OotP-specific.
+- `tools/make_dmg.sh`: DMG 12 MB, third-party source archive 11 MB; `tests/dmg_no_game_code.sh` passes (719 files,
+  1024 code windows); a DMG with a 64 KB slice of `.text` fails it (12 windows found).
+- Clean install from the mounted DMG in a throwaway HOME: 56 s on an M1 Pro (copy, recompile, compile, link), 141
+  files in the player folder (with `saves/`); the installed app starts from there and reaches the menus.
+- Not published: no GitHub repository yet (`SB_HAS_RELEASES 0`). Screenshots are to be taken for the release.

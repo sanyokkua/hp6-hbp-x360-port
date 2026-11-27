@@ -1,18 +1,13 @@
-# Harry Potter Order of the Phoenix for Mac
+# Harry Potter Half-Blood Prince for Mac
 
-*Harry Potter and the Order of the Phoenix* (EA UK / Electronic Arts, 2007), the Xbox 360 version, ported to run natively
+*Harry Potter and the Half-Blood Prince* (EA UK / Electronic Arts, 2009), the Xbox 360 version, ported to run natively
 on Apple Silicon Macs.
 
-**Version 0.1.0.** Plays from a new game through the logos and movies, Little Whinging, the dementors and the Patronus
-lesson, Grimmauld Place and into Hogwarts (the courtyard and the Gryffindor common room), with saving and Continue. It
-runs at the game's own 30 fps or at 60 fps in levels, at up to 3x the console's resolution, with the game's own movies,
-music and speech. The first Harry Potter port of this series from the Xbox 360, and the first on the SpeedBreaker
-runtime to install the series' way: the installer builds the game on your Mac from your own disc.
-
-<p align="center">
-  <img src="docs/screenshots/main-menu.webp" width="49%" alt="The main menu">
-  <img src="docs/screenshots/hogwarts.webp" width="49%" alt="Hogwarts: the Gryffindor common room">
-</p>
+**Version 0.1.0, prepared and not released yet** (the installer DMG comes with a release). Plays from a new game through
+the logos, the title screen, the intro movie and the in-engine cutscenes, the Burrow and the flying tutorial, with saving
+and Continue. It runs at the game's own 30 fps or at 60 fps in levels, at up to 3x the console's resolution, with the
+game's own movies, music and speech. It installs the series' way: the installer builds the game on your Mac from your
+own disc.
 
 ## What it is
 
@@ -35,6 +30,10 @@ Almost everything here is other people's work, and this is their port as much as
   runtime.
 - [The Simpsons Game recomp](https://github.com/steph2cx/simpsons-recomp) by **steph2cx** (another EA game of 2007 on
   XenonRecomp, on Apple Silicon) was read for the traps to expect.
+- The [Order of the Phoenix port](https://github.com/sanyokkua/hp5-ootp-x360-port) is the base this port was forked
+  from: the same EA UK engine, the same runtime and the same installer kit.
+- MidacoYT's [Half-Blood Prince PC decompilation](https://github.com/MidacoYT/HarryPotterAndTheHalfBloodPrince-Decompilation)
+  was consulted as a reference for the engine; no code was taken from it.
 - The installer and its kit follow the series' ports ([Goblet of Fire](https://github.com/sanyokkua/hp4-gof-xbox-port),
   [NFS Underground 2](https://github.com/sanyokkua/nfsu2-xbox-port)), whose model comes from LeoDeadware's
   [NFSU2Deadware](https://github.com/LeoDeadware/NFSU2Deadware).
@@ -49,23 +48,23 @@ How it was made, step by step: [docs/PORTING.md](docs/PORTING.md). Changes per v
 You need:
 - an **Apple Silicon Mac** (M1 or newer) with **macOS 15 or newer**;
 - **Apple's Command Line Tools** (the installer offers to install them);
-- about **7 GB of free disk space** (4.6 GB for the game's files, the rest while it is built);
-- your own disc image (ISO) of the **USA Xbox 360 release** of *Harry Potter and the Order of the Phoenix* (title
-  45410819). Nothing of the game is included: the installer builds it on your Mac from your disc.
+- about **5 GB of free disk space** (3.1 GB for the game's files, the rest while it is built);
+- your own disc image (ISO) of the **USA Xbox 360 release** of *Harry Potter and the Half-Blood Prince* (title
+  454107FA). Nothing of the game is included: the installer builds it on your Mac from your disc.
 
-1. Download `Harry-Potter-Order-of-the-Phoenix-<version>.dmg` from
-   [Releases](https://github.com/sanyokkua/hp5-ootp-x360-port/releases), open it and drag
-   **Harry Potter and the Order of the Phoenix Installer** to Applications.
+1. Once a release exists, download `Harry-Potter-Half-Blood-Prince-<version>.dmg` from
+   [Releases](https://github.com/sanyokkua/hp6-hbp-x360-port/releases), open it and drag
+   **Harry Potter and the Half-Blood Prince Installer** to Applications.
 2. **Open it.** The installer isn't notarized by Apple, so the first time macOS refuses. Close that message (don't move
    it to the Trash), go to **System Settings > Privacy & Security**, scroll to the message about it, click
    **Open Anyway** and confirm.
 3. **Apple's Command Line Tools.** The game is compiled with them. If they aren't installed, macOS offers to install
    them: click Install, and the installer goes on by itself when they are there.
-4. **Choose your disc image.** The installer copies the game's files (4.6 GB) into
-   `~/Library/Application Support/Harry Potter and the Order of the Phoenix/game`, checking every file against the USA
+4. **Choose your disc image.** The installer copies the game's files (3.1 GB) into
+   `~/Library/Application Support/Harry Potter and the Half-Blood Prince/game`, checking every file against the USA
    disc's SHA-256, translates the game's program to C++ with XenonRecomp, checks the result against the tested one and
-   compiles it. On an M1 Pro that takes about a minute, once. A window shows how far it is.
-5. **Harry Potter and the Order of the Phoenix** is put in Applications (in `~/Applications` when Applications isn't
+   compiles it. This is done once, and a window shows how far it is.
+5. **Harry Potter and the Half-Blood Prince** is put in Applications (in `~/Applications` when Applications isn't
    writable) and opens. Play it from there. You can delete the disc image and the installer afterwards; opening the
    installer again offers Play or Rebuild.
 
@@ -74,7 +73,7 @@ The app's icon is made from the game's own title image on your disc, like the ot
 ### Controls
 
 **A controller** works as on the Xbox 360: anything macOS knows (Xbox, PlayStation, MFi). Connect it before or while the
-game runs. Spells, the wand and the Patronus use the **right stick**, as on the console.
+game runs. Spells and the wand use the **right stick**, as on the console.
 
 **The keyboard** works as a controller at the same time. The defaults (Settings > Controls changes them, two keys for
 each control):
@@ -145,31 +144,28 @@ The game saves the way it always did: it asks to turn on autosave at the start o
 
 | Folder | What |
 |---|---|
-| `~/Library/Application Support/Harry Potter and the Order of the Phoenix/game/` | the disc's files (4.6 GB) |
+| `~/Library/Application Support/Harry Potter and the Half-Blood Prince/game/` | the disc's files (3.1 GB) |
 | `.../save/` | the game's saves (the console's save device) |
 | `.../settings.toml` | the settings menu's choices |
 | `.../logs/` | the game's logs (one per run, the last few), crash and hang reports, and `install.log` |
 | `.../build/` | the installer's work folder |
-| `~/Library/Caches/Harry Potter and the Order of the Phoenix/` | translated shaders, made while you play |
+| `~/Library/Caches/Harry Potter and the Half-Blood Prince/` | translated shaders, made while you play |
 
-To remove the game, delete **Harry Potter and the Order of the Phoenix** from Applications and these two folders.
+To remove the game, delete **Harry Potter and the Half-Blood Prince** from Applications and these two folders.
 
 ### Known limits
 
-- The later chapters (the lessons, Dumbledore's Army, the Ministry of Magic) haven't been played through yet.
+- Played and checked so far: the logos, the title screen, the autosave notice, the profile menu, the intro movie and the
+  in-engine cutscenes, the Burrow and the flying tutorial, and saving and Continue. Hogwarts, the lessons, the Quidditch
+  matches, potions, duels and the later chapters haven't been played through yet.
 - Vibration is passed to the controller, but no scene tested so far used it.
 - HDR was tried only on a MacBook Pro's built-in XDR screen; Fullscreen was checked on that screen only.
 - At 60 fps, lip sync, duels and the camera in every place aren't checked yet (the game keeps its speed; measured in
-  the tutorial and at Grimmauld Place).
+  the tutorial).
 
 ## Screenshots
 
-<p align="center">
-  <img src="docs/screenshots/cutscene.webp" width="49%" alt="The opening cutscene in Little Whinging">
-  <img src="docs/screenshots/little-whinging.webp" width="49%" alt="Little Whinging: the dementors in the underpass">
-  <img src="docs/screenshots/grimmauld-place.webp" width="49%" alt="Grimmauld Place: the Black family tapestry">
-  <img src="docs/screenshots/settings.webp" width="49%" alt="The settings menu over the game">
-</p>
+Screenshots come with the first release.
 
 ## How it works
 
@@ -177,7 +173,7 @@ The Xbox 360 runs the game's program, `default.xex` (PowerPC code, encrypted and
 three-core IBM CPU with Microsoft's kernel and ATI's Xenos graphics chip. A Mac has none of these, so:
 
 - **The program is translated once.** XenonRecomp reads `default.xex`, finds its functions and writes each as a C++
-  function (about 150 MB of C++ in 170 files). Apple's compiler turns that into ARM code for your Mac. This happens on
+  function (about 145 MB of C++). Apple's compiler turns that into ARM code for your Mac. This happens on
   your Mac, from your disc, when you install: the download holds none of the game. The translated code is checked file by
   file against the code this release was tested with.
 - **A runtime stands in for the console.** What the game asked of the Xbox 360's kernel and system (threads, files,
@@ -188,8 +184,12 @@ three-core IBM CPU with Microsoft's kernel and ATI's Xenos graphics chip. A Mac 
   scales the picture for your screen.
 - **Sound:** the game mixes its own sound in software (EA's audio library); the runtime plays it through SDL. The movies
   are the game's own VP6 files, decoded by the game.
-- **Hand-written parts** for this game (`runtime/game/hp5/`): a few functions the console's libraries need (the thread
-  exit code), and the 60 fps option, which changes the game's picture step while its world keeps its fixed 20 Hz step.
+- **The engine** is EA UK's (EA Bright Light), the same as in Order of the Phoenix (the program is `hp_unity_f.exe`).
+  Its world runs at a fixed 25 Hz.
+- **Hand-written parts** for this game (`runtime/game/hp6/`): a few functions the console's libraries need (the thread
+  exit code), a guard for a rare crash after long drawing stalls (EndTiling without BeginTiling), and the 60 fps option,
+  which changes the game's picture step while its world keeps its fixed 25 Hz step. The fixes found in this port: a boot
+  hang (the order of kernel waits) and the 3D showing only in a diagonal band (rectangle lists).
   Addresses and the findings behind them: [docs/PORTING.md](docs/PORTING.md).
 
 ## Architecture
@@ -204,7 +204,7 @@ flowchart LR
     CPP --> CLANG["clang<br/>(Command Line Tools)"]
     KIT["installer kit: the runtime as compiled objects,<br/>FFmpeg-XMA, SDL3, Vulkan loader, MoltenVK"] --> CLANG
     GAME -->|"title image"| ICON["the app's icon"]
-    CLANG --> APP["Harry Potter and the Order of the Phoenix.app"]
+    CLANG --> APP["Harry Potter and the Half-Blood Prince.app"]
     ICON --> APP
 ```
 
@@ -213,7 +213,7 @@ flowchart LR
 ```mermaid
 flowchart TB
     subgraph game["the game (translated to C++)"]
-        CODE["the game's functions<br/>+ hand-written hooks (runtime/game/hp5)"]
+        CODE["the game's functions<br/>+ hand-written hooks (runtime/game/hp6)"]
     end
     subgraph runtime["SpeedBreaker runtime"]
         KRN["kernel and XAM: threads, files,<br/>saves, timers, vblank"]
@@ -235,11 +235,11 @@ flowchart TB
 
 | Folder | What |
 |---|---|
-| `runtime/` | the SpeedBreaker runtime (kernel, GPU, audio, input, settings menu, reports) and this game's hooks (`game/hp5/`) |
-| `config/hp5/` | XenonRecomp's configuration for this game's `default.xex` (addresses and jump tables only) |
+| `runtime/` | the SpeedBreaker runtime (kernel, GPU, audio, input, settings menu, reports) and this game's hooks (`game/hp6/`) |
+| `config/hp6/` | XenonRecomp's configuration for this game's `default.xex` (addresses and jump tables only) |
 | `recomp/` | builds the translated code into a library |
 | `thirdparty/` | XenonRecomp (hedge-dev's, with this project's patches applied) and extract-xiso, vendored |
-| `patches/` | the patches on XenonRecomp (`xenonrecomp/`, 0001-0014) and on FFmpeg (`ffmpeg/`) |
+| `patches/` | the patches on XenonRecomp (`xenonrecomp/`, 0001-0015) and on FFmpeg (`ffmpeg/`) |
 | `installer/`, `mac/` | the installer app and the scripts it runs on the player's Mac (disc import and check, build, icon, app) |
 | `tools/` | the installer kit and DMG, the LGPL source archive, the boot check, the publish check |
 | `scripts/` | dependencies, dev runs and screenshots, the recompiler's setup, the Mac app, disassembly |
@@ -256,13 +256,13 @@ translated code.
 ```sh
 brew install cmake ninja llvm sdl3 glslang molten-vk vulkan-loader vulkan-headers
 scripts/setup_tools.sh                       # XenonRecomp (thirdparty/, patched), extract-xiso, FFmpeg-XMA into tools/
-# Your disc's files into game-hp5/files (data*.big, default.xex, movies*.big, music.big), then:
-scripts/recomp_hp5.sh                        # XenonRecomp: default.xex -> ppc-hp5/
-cmake -S . -B build/hp5 -G Ninja -DCMAKE_BUILD_TYPE=Release -DSB_GAME=hp5 -DSB_TESTS=ON \
+# Your disc's files into game-hp6/files (data.big, data2.big, movies.big, music.big, default.xex), then:
+scripts/recomp_hp6.sh                        # XenonRecomp: default.xex -> ppc-hp6/
+cmake -S . -B build/hp6 -G Ninja -DCMAKE_BUILD_TYPE=Release -DSB_GAME=hp6 -DSB_TESTS=ON \
   -DCMAKE_C_COMPILER=/opt/homebrew/opt/llvm/bin/clang -DCMAKE_CXX_COMPILER=/opt/homebrew/opt/llvm/bin/clang++
-cmake --build build/hp5 && ctest --test-dir build/hp5 -j4
+cmake --build build/hp6 && ctest --test-dir build/hp6 -j4
 tools/smoke.sh                               # boot check: 60 s, START, the settings menu, the last frame not black
-scripts/run_dev.sh /tmp/hp5-run 600          # play this build with a throwaway HOME (SAVE_FROM=<save folder>)
+scripts/run_dev.sh /tmp/hp6-run 600          # play this build with a throwaway HOME (SAVE_FROM=<save folder>)
 scripts/macos/build_deps.sh build/deps       # once, for the DMG: SDL3, Vulkan loader, glslang, SPIRV-Tools, FFmpeg-XMA for macOS 15
 tools/make_dmg.sh                            # the installer DMG (build/kit with Apple's clang), checked by tests/dmg_no_game_code.sh
 tools/publish_check.sh                       # before a push: no game files, nothing large, no secrets
@@ -275,7 +275,7 @@ archive (`tools/make_source_archive.sh`). How the kit works: [docs/PORTING.md](d
 game's files), `NFSMW_GAMEPLAY_FPS=60`, `NFSMW_RESOLUTION=1x`, `NFSMW_INPUT_SCRIPT="12:START,50:DOWN,52:A,..."` (scripted
 controller input), `NFSMW_UI_KEYS="20:F1"` (scripted keys), `NFSMW_CHECK_PRESENT_SEC=<s>,...` (save the presented frame),
 `NFSMW_DUMP_FRAMES=<dir>`, `NFSMW_PERF_OVERLAY=1`, `NFSMW_DRAW_LOG_FRAME=<n>`; every setting has one (the menu shows it).
-The installer: `HP5_IMPORT_ISO=<iso>`, `HP5_INSTALL_DIR=<folder>`, `HP5_NO_UI=1`, `HP5_BUILD_JOBS=<n>`.
+The installer: `HP6_IMPORT_ISO=<iso>`, `HP6_INSTALL_DIR=<folder>`, `HP6_NO_UI=1`, `HP6_BUILD_JOBS=<n>`.
 
 ## Thanks
 
@@ -307,12 +307,13 @@ the recompiler came from is in [docs/upstream-patches/](docs/upstream-patches/),
 history. **If you reuse this code, keep the credit to those projects and their links**, as we do. The installer kit
 carries FFmpeg and libmspack (LGPL-2.1) as libraries linked on your Mac, so they can be relinked with your own versions;
 their complete source is published next to each release as
-`Harry-Potter-Order-of-the-Phoenix-<version>-third-party-source.tar.xz`.
+`Harry-Potter-Half-Blood-Prince-<version>-third-party-source.tar.xz`.
 
 ## Legal notice
 
 Unofficial fan project, not affiliated with or endorsed by Warner Bros., Electronic Arts or Microsoft. Harry Potter
 characters, names and related indicia are trademarks of and © Warner Bros. Entertainment Inc.; the game was developed by
-EA UK and published by Electronic Arts Inc.; Xbox 360 is a trademark of Microsoft. This repository and its releases
+EA UK and published by Electronic Arts Inc.; "Harry Potter and the Half-Blood Prince" is a trademark of Warner Bros.
+Entertainment; Xbox 360 is a trademark of Microsoft. This repository and its releases
 contain no game code and no game data: you need your own legally obtained copy of the game, and the game is built from
 it on your own Mac.
