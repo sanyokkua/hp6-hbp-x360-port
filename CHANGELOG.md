@@ -7,7 +7,8 @@ version's entry once, the first time that version starts (it is built into the g
 
 First version: the USA Xbox 360 disc of *Harry Potter and the Half-Blood Prince*, translated and built on your Mac by
 the installer, from your own disc image. Played from a new game through the logos, the title and profile menus, the
-intro movie and cutscenes, into the Burrow and the flying lesson, with saving and Continue.
+intro movie and cutscenes, the Burrow and the flying lesson, the garden potions, Diagon Alley, the Hogwarts Express, the
+welcome feast and the castle, with saving and Continue.
 
 - The game's own 30 fps, or 60 fps in levels and cutscenes (Settings > Display > Gameplay Frame Rate); the game moves at
   the same speed either way.
@@ -19,5 +20,5 @@ intro movie and cutscenes, into the Burrow and the flying lesson, with saving an
 - Fixed on the way: a hang at the first logo, the 3D showing only in a slanted band in menus and levels, objects in
   the right half of the screen missing or blinking (Harry and his broom, trees, reeds, river banks; grey patches of sky
   where they should be), and a rare crash after a long pause in drawing.
-- Known limits: only the opening chapter (the Burrow) is played through; Hogwarts, the lessons, Quidditch matches,
-  potions and duels aren't tested yet. Vibration is passed to the controller but wasn't checked.
+- Known limits: played up to the first walk through the castle; the lessons, Quidditch matches and duels aren't
+  tested yet. Vibration is passed to the controller but wasn't checked.

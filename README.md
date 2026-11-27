@@ -3,11 +3,16 @@
 *Harry Potter and the Half-Blood Prince* (EA UK / Electronic Arts, 2009), the Xbox 360 version, ported to run natively
 on Apple Silicon Macs.
 
-**Version 0.1.0, prepared and not released yet** (the installer DMG comes with a release). Plays from a new game through
-the logos, the title screen, the intro movie and the in-engine cutscenes, the Burrow and the flying tutorial, with saving
-and Continue. It runs at the game's own 30 fps or at 60 fps in levels, at up to 3x the console's resolution, with the
+**Version 0.1.0, prepared and not released yet** (the installer DMG comes with a release). Played from a new game through
+the logos, the intro movie and cutscenes, the Burrow, the flying tutorial and the garden potions, Diagon Alley, the
+Hogwarts Express and the walk with Luna to Hogwarts, the welcome feast and the castle, with saving and Continue. It runs at the game's own 30 fps or at 60 fps in levels, at up to 3x the console's resolution, with the
 game's own movies, music and speech. It installs the series' way: the installer builds the game on your Mac from your
 own disc.
+
+<p align="center">
+  <img src="docs/screenshots/title.webp" width="49%" alt="The title screen">
+  <img src="docs/screenshots/hogwarts.webp" width="49%" alt="Hogwarts: the Gryffindor common room with Ron and McGonagall">
+</p>
 
 ## What it is
 
@@ -155,9 +160,10 @@ To remove the game, delete **Harry Potter and the Half-Blood Prince** from Appli
 
 ### Known limits
 
-- Played and checked so far: the logos, the title screen, the autosave notice, the profile menu, the intro movie and the
-  in-engine cutscenes, the Burrow and the flying tutorial, and saving and Continue. Hogwarts, the lessons, the Quidditch
-  matches, potions, duels and the later chapters haven't been played through yet.
+- Played and checked so far: the menus, the intro movie and the in-engine cutscenes, the Burrow, the flying tutorial,
+  the garden potions with Wingardium Leviosa, Diagon Alley, the Hogwarts Express, the walk with Luna, the welcome feast,
+  the Gryffindor common room and the way to Potions with Nearly Headless Nick, and saving and Continue. Lessons, the
+  Quidditch matches, duels and the later chapters haven't been played through yet.
 - Vibration is passed to the controller, but no scene tested so far used it.
 - HDR was tried only on a MacBook Pro's built-in XDR screen; Fullscreen was checked on that screen only.
 - At 60 fps, lip sync, duels and the camera in every place aren't checked yet (the game keeps its speed; measured in
@@ -165,7 +171,12 @@ To remove the game, delete **Harry Potter and the Half-Blood Prince** from Appli
 
 ## Screenshots
 
-Screenshots come with the first release.
+<p align="center">
+  <img src="docs/screenshots/burrow.webp" width="49%" alt="The Burrow">
+  <img src="docs/screenshots/cutscene.webp" width="49%" alt="A cutscene: Harry, Ron and Ginny at the Burrow">
+  <img src="docs/screenshots/flying.webp" width="49%" alt="The flying tutorial">
+  <img src="docs/screenshots/settings.webp" width="49%" alt="The settings menu over the game">
+</p>
 
 ## How it works
 
