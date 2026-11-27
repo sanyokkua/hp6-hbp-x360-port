@@ -1,406 +1,100 @@
-# OotP port log
+# HBP port log
 
-Harry Potter and the Order of the Phoenix (Xbox 360, USA, title 45410819), step by step: the decisions and what went wrong.
+Harry Potter and the Half-Blood Prince (Xbox 360, USA) on the SpeedBreaker runtime, step by step. The port was made
+from the Order of the Phoenix port (same EA UK engine); its log (hp5-ootp-x360-port `docs/PORTING.md`) explains the
+runtime pieces this one reuses: the boot fixes, the 4x MSAA clear, the release kit, 60 fps, the overlay audit, the
+write watch's neighbours and the edge snap.
 
-**Current state:** 0.1.0 prepared for release (2026-11-26, section 10). Plays from a new game through Little Whinging,
-the Patronus lesson and Grimmauld Place into Hogwarts, with saving and Continue; 30 or 60 fps. Open items: section 11.
+## 0. The import (from hp5-ootp-x360-port 9f39f1d)
 
-## 0. The import (from speedbreaker-undercover)
+- `git archive` of the OotP repository's `main` into a new repository (no history; the first commit names the commit).
+- The identity changed (SB_GAME `hp6`; title 454107FA; `hphbp`; `io.github.sanyokkua.hp6hbp`; the player folder
+  `~/Library/Application Support/Harry Potter and the Half-Blood Prince`; installer variables `HP6_*`). The
+  runtime's environment variables keep their `NFSMW_` names. Theme: silver strokes, green fills (the HBP cover).
+- Check for Updates is hidden (`SB_HAS_RELEASES 0`) until the GitHub repository exists.
+- The copied tool builds (`tools/XenonRecomp/build`, `build/deps`) named the OotP folder in absolute paths: a rebuild
+  of the copy compiled OotP's sources. They are rebuilt from scratch (`scripts/setup_tools.sh`,
+  `scripts/macos/build_deps.sh`). Lesson: never copy CMake build folders between repositories.
 
-This tree began as a copy of `speedbreaker-undercover` (the NFS: Undercover port on the SpeedBreaker runtime: HLE kernel,
-Xenos GPU translated to SPIR-V on MoltenVK, XMA through FFmpeg, SDL3, the ImGui overlay, disc import). The first commit
-already has NFS removed:
+## 1. Disc and engine survey
 
-- **One game:** `SB_GAME=hp5` (CMake), `SB_GAME_HP5=1` (C++). No NFS macro (`SB_GAME_CARBON`, `_PROSTREET`, `_UNDERCOVER`,
-  `_MW`) is defined or tested anywhere: every `#if` chain on them was resolved with `unifdef`, taking the path that has no
-  game address in it (the NFS "off" side: Language, Smooth Motion, Cooler Colors and Shadow Resolution hidden; Carbon's HDR
-  grade patch, mirror scaling and Auto budget gone; Undercover's dynamic-buffer tunings back to the defaults).
-- **Identity:** `runtime/game/game_info.h`, `user/paths.h` (player folder
-  `~/Library/Application Support/Harry Potter and the Order of the Phoenix/`), `install/placement.h`, `ui/theme.h` (gold
-  `#F5C542` strokes, purple `#8A5CF5` fills), the Windows exe name `HP5-OotP.exe`, `scripts/macos/make_app.py`. The Mac
-  program is `hpootp` since 0.1.0 (`OUTPUT_NAME`; the CMake target keeps the runtime's name `SpeedBreaker`).
-- **Installer manifest:** `runtime/install/manifest_hp5.inc` from `scripts/gen_install_manifest.py game-hp5/files`: the seven
-  game files (data, data2, data3, movies, movies2, music `.big` and `default.xex`), 4,838,362,561 bytes; the console's
-  `$SystemUpdate` folder is left out.
-- **Imports:** `scripts/gen_import_stubs.py` writes `runtime/kernel/import_stubs_hp5.cpp` (299 function imports in
-  `ppc-hp5/`: 195 implemented, 93 stubbed in the shared `import_stubs.cpp`, 11 in the hp5 file).
-- **Removed:** the NFS hooks (`runtime/game/*.cpp`, `game/carbon|prostreet|undercover/`, `debug/d3d_waits.cpp`,
-  `apu/ea_cpu_budget.*`, MW's timeline hooks), the NFS configs, manifests and import stubs, the PAL (Spanish) region table and
-  its scripts, iOS, SteamOS and Windows packaging, the NFS READMEs and changelogs, and the tests that only checked those.
-  The runtime's region layer (`runtime/region/`) stays as a single-release (USA) layer.
-- **Still NFS-shaped (inert):** the renderer's heuristics for a 1600-pitch depth target (NFS's sun shadow map) stay, at 1x;
-  environment variables keep their `NFSMW_` names (`NFSMW_GAME_DIR`, `NFSMW_DUMP_FRAMES`, ...).
+- ISO SHA-256 `06beeec6…2eed2f`; XGD2 game partition at 0xFD90000 (as OotP).
+- `default.xex` 8,728,576 bytes, SHA-256 `95adcb79…76acd11a`, title 454107FA, media 15BE2331, version 1, original
+  name `hp_unity_f.exe` (OotP's too). Encrypted, basic compression (as OotP: the icon maker works as is).
+- Image 0x82000000-0x82E40000, entry 0x823E9FC8; `.text` 0x821E0000-0x8276BC74 (5.6 MB), `.pdata`
+  0x821B1000-0x821D5B90; an `.XBMOVIE` section (12 bytes; the movies are still EA VP6). 261 imports (73 XAM, 188
+  kernel), 23 more than OotP: STFS and I/O device calls (`StfsCreateDevice`, `IoCreateDevice`, ...), `XamTaskSchedule`.
+- Disc files: `data.big`, `data2.big`, `movies.big`, `music.big` (BIGF archives: `.rpk`/`.sdt`, VP6, one `.mus`), and
+  `saves/` with 135 `.auto` chapter checkpoints (14,056 bytes each). The manifest has all 140 files.
+- The installer's disc import copied files into the destination folder without making subfolders (OotP's disc has
+  none): `mac/import_disc.py` now makes them.
 
-## 1. Engine survey
+## 2. Recompile
 
-From `game-hp5/survey/xexsurvey.txt` and the disc (verified 2026-11-26):
+The OotP pipeline (`config/hp6/hp6.toml` header) as is, plus:
+- XenonRecomp patch 0015: `vnor`, `vnor128` (46 uses) and `vsrb` (5) were missing. Tests `tests/instr/hbp_*.s`
+  (`tests/gen_instr_tests.py`; `vnor128` written as a word, llvm-mc has no VMX128). 419 instruction tests pass.
+- One byte jump table by hand (`survey/games.py` `hp6.add`): 0x823CF77C, the shader-microcode field decoder OotP has
+  at 0x825AE224.
+- A debug stub `0x82524DD8` (`0x000000CC` trap word, `blr`, no `.pdata`, called and stored in data) gets bounds by
+  hand (`manual_bounds`). `find_entry_points.py` listed it as a secondary entry on every rerun (it subtracted its own
+  previous output from the known starts): configured functions now count as starts.
+- Result: 0 fatal problems, 0 dropped branches (`grep -c '// ERROR [0-9A-F]'`), 180 files, 145 MB.
 
-- **XEX:** `.text` `0x82110000`–`0x826EB9C4` (6 MB; Undercover's was 15 MB), entry `0x8258A060`, `.pdata` present,
-  312 imports (299 functions, 13 data).
-- **Engine:** EA UK's in-house stack, the same package family as the Goblet of Fire Xbox port: `eauk_shadercore`,
-  `eauk_lion`, `eauk_renderframework`, `eauk_gameframework`; `RenderWare::EventHandler` messaging; `rw::core` file system
-  (`BigHandler`); `rw::audio::core`; RealCore 6.27.01; Tb audio (`TbMapStreamer`, `TbSoundManager`, as in PoA and GoF);
-  Havok; `EA::Jobs`; HP's "Trinity" framework (`HPTrinityCore`). No RenderWare Graphics scene graph.
-- **PDB path:** `z:\phoenix\code\release_x360\game\built\x360\hp_unity_f.pdb`.
-- **Disc:** BIGF archives. `data.big`, `data2.big`, `data3.big`: `.rpk` packages (a RefPack-like `0x15FB` header, then
-  `STRM`/`AGRP`/`GHDR`/`ASET` chunks) and `.sdt` speech. `movies.big`, `movies2.big`: 55 VP6 movies. `music.big`:
-  `hog_music_stream.mus`.
+## 3. Hooks (found by fingerprint, see PORTING_DOCS/engine-hp6-hbp.md)
 
-## 2. NFS hooks disabled for OotP (to find again by fingerprint)
-
-Every hook below replaced a recompiled function or read guest memory at an NFS game's address, so none can run here. Their
-interface (`runtime/game/*.h`) is answered by `runtime/game/hp5/game_stubs.cpp` with the "off" value. The NFS source is in
-the `speedbreaker-undercover` repository (`runtime/game/undercover/`, `prostreet/`, `carbon/` and `game/*.cpp`).
-
-| Hook (Undercover file, address) | What it did in NFS | Likely in OotP? |
+| OotP | HBP | What |
 |---|---|---|
-| `xapi_threads.cpp`, GetExitCodeThread `sub_82D5BCA8` | XAPI code linked into the game reads the KTHREAD (SignalState, exit status at +0x140); the runtime's handles are host objects, so threads looked alive forever (ProStreet's black screen after the intro). Answered from the runtime's thread state. | Yes: XDK library code. Fingerprint: 24 instructions, 0x74 bytes, ObReferenceObjectByHandle(ExThreadObjectType). |
-| `d3d_waits.cpp`, GPU hang check `sub_8291BAC8`, fence wait `sub_8291AB18` | Back-off sleeps (`cpu/gpu_wait_backoff.h`) instead of spinning a core; wait logging (`NFSMW_LOG_D3D_WAIT`). | Yes: D3D library code. The hang check is the only function with `cmplwi cr6,r11,5000`; counter pointer at device +10896, last issued +10908. |
-| `d3d_resolve.cpp`, D3DDevice_Resolve `sub_82935280` | Skipped a resolve whose source surface (device +0x3098 + 4n, depth +0x30A8) was null: two guest threads raced on the depth-stencil surface (a crash about one boot in 40). | Maybe: D3D library code; only needed if two threads share the device. |
-| `frame_time.cpp`, quantiser `sub_8262F438`, world `sub_8279DFF0`, mid-asm `GameFrameTime`, `WorldStepCount`, `WorldNoStep` | Game time in whole vblanks (each vblank one world step), and the `[perf]` frame stats. | Engine-specific (EA Black Box); OotP's main loop to be found. |
-| `ultrawide.cpp`, mid-asm `UltrawideProjection` (view setup), `UltrawideFrontEnd`, mirror `sub_82741E58` | Hor+/Vert+ (Fill Screen): scaled the projection's P[0][0]/P[1][1] and the HUD matrix. | Engine-specific: find OotP's projection setup. |
-| `apu/ea_cpu_budget.cpp`, `sub_829AA130` | EA SND's mixer expelled voices when a mix ran over its CPU budget on a host; kept them. | Only if OotP uses EA SND (it has Tb/rw::audio: check). |
-| `language.cpp` (stub in Undercover; MW had a table and boot call) | Settings > Game > Language. | Later. |
-| `movie_pacing.cpp` (MW/Carbon: XMV player) | Movie frame timing for the presenter. | No XMV: OotP's movies are VP6. |
-| `split_screen.cpp` (Carbon: FEDatabase by address) | Two-player split screen. | No. |
-| `cover_callers.cpp` (MW/Carbon: ePoly writer) | `NFSMW_LOG_COVERS` diagnostics. | No. |
-| `hfr.cpp`, `hfr_diag.cpp`, `hfr_writeset.cpp` (MW) | Smooth Motion: in-between pictures from the frame, render entry and world stepper. | No. |
-| MW only: `glare.cpp`, `light_trails.cpp`, `render_queue.cpp`, `debug/d3d_waits.cpp` (`sub_825A5B20`), `debug/timeline.cpp` (`sub_82597498` wait, `sub_82593A58` present), `hid/input.cpp` world steps (`0x82A2CB6C`), the PAL table (`region/pal_es_addresses.inc`) | Sun glare fit, nitrous trails, render queue, GPU waits, the timeline's game marks, scripted input at world steps, the PAL release. | No (game logic), except the timeline marks: OotP's present and wait functions. |
-| Carbon only (in `gpu/renderer.cpp`): HDR grade shader `0xe1db6ca59e1163be`, mirror (pitch 320) scaling | HDR highlights and a sharper rear-view mirror. | No. |
+| `sub_8258AEB0` | `sub_823EF718` | XAPI GetExitCodeThread (answered from the runtime's thread state) |
+| `sub_82594318` | `sub_823AC3B8` | D3D SetRenderState_PresentInterval (device +13596; OotP +13444) |
+| `sub_8236A1D0` | `sub_82553EB0` | the frame scheduler |
+| `0x827F40FC` / `0x8278A318` | `0x8299C970` / `0x8283596C` | vblanks per picture / refresh rate |
+| `0x828E7460/68/70` | `0x82A92688/90/98` | picture step / world step / clocks (T, R, L) |
 
-Mid-asm hooks are declared in the config TOML; `config/hp5/hp5.toml` must not name any of the NFS ones (the runtime no
-longer defines them, so the link would fail).
+HBP's world steps at 25 Hz (40 ms; the clock's init gets 25.0), OotP's at 20 Hz. The 60 fps hook doesn't depend on it.
 
-## 3. Boot and first chapter
+## 4. Boot: the render thread took back its own semaphore release (fixed)
 
-**Crash on the swing at Little Whinging (fixed).** After the intro movie the first chapter loaded and the game crashed
-every run at 106.5 s (5027 frames): SIGSEGV at guest `0x1_0000_0000` in `sub_825380C8`, `lhz r11,0(r11)` with
-`r11 = 0xFFFFFFFF` read from its own stack slot `140(r1)`. That slot is filled from `112(r1)`, field 16 of an out-struct
-that a virtual call (`[12(r4)]` vtable +32, `sub_8253DEB8`) fills. A temporary hook logged the target: `sub_8253DEB8`
-loads `this+44` and tail-calls (`b`) `0x825201C8`, which writes the struct. The generated code had
-`// ERROR 825201C8` there and returned: XenonRecomp drops a branch to an address that starts no function, so the struct
-was never written and `112(r1)` held a stale -1.
+At boot the screen stopped after 2 frames; the render thread spun in a printf: `EngineTextureManager::FreeTextureID -
+WARNING - ID wasn't allocated`, walking the deferred-free list (head 0x82834BEC) forever. The list was never set up:
+its init (`sub_824D51B0`) runs on the main thread after `sub_824D7018` returns, and that waited on semaphore
+`BC0003F0`. The render thread did `NtReleaseSemaphore(BC0003F0)` and then `NtWaitForSingleObjectEx(BC0003F0)` itself
+(`NFSMW_TRACE=1`): our dispatcher let it take its own release back, so the main thread waited forever. The NT kernel
+satisfies the waiting threads inside the release.
 
-Why no function at `0x825201C8`: it is a leaf with a jump table and no `.pdata`; `survey/leaf_switch_bounds.py` walks back
-from the table to the last padding word and so started its bounds at `0x825201C0`, a two-instruction function
-(`add r3,r3,r4; blr`) just before it. `0x825201C8` is reached only by `b` from 12 accessors, so no `bl` target or data
-reference marked it. A second case, `b 0x825A0660` from `sub_825A0640`, was dropped the same way.
+Fix: `runtime/kernel/wait_queue.h` (header only, `tests/dispatcher_fifo_test.cpp`): each wait takes a ticket; a
+semaphore's count or an auto-reset event's signal goes to wait-any waiters oldest first; wait-all waiters take when
+all are signalled and hold no one up. `WaitForObjects` uses it. Generic: the OotP and NFS ports have the same
+dispatcher (backport candidate).
 
-Fix, in general form:
-- **XenonRecomp 0014:** a `b`/`bl`/`bc` to an address that starts no function is FATAL (it was only a comment), and the
-  run deletes `ppc_recomp.N.cpp` files beyond the ones it wrote (six stale files from an earlier run were still in
-  `ppc-hp5/`, compiled by the CMake glob).
-- **`survey/find_entry_points.py`:** direct branches from one function into the middle of another are entry candidates
-  too (kept when entry-like, as before): adds `0x825201C8` and `0x825A0660` to `secondary_entries`. 0 FATAL, 0 `ERROR`
-  markers.
-- `scripts/dis.sh` printed the words after an undecodable one (padding) at the wrong addresses; it now prints them as
-  `.long` and keeps the addresses right.
+## 5. EndTiling without BeginTiling after a host stall (guarded)
 
-How it was found: the crash report's guest `lr` and host offset, the generated C++ of the function, then a one-off
-`PPC_FUNC(sub_825380C8)` hook printing the vtable target, then grepping the output for `// ERROR`.
+1 to 3 runs in 5 crashed with a bus error at guest 0x24 in D3D's EndTiling (`sub_823BF940`), always after a long
+host stall on the presenter (the 11 MB presented-frame capture; a shader compile would do the same). BeginTiling
+(`sub_823BF2A0`) keeps the tile count (device +12748) and the surface (+12724; render target 0, else depth); EndTiling
+zeroes the surface, not the count. The engine (`sub_824D45F0`) called EndTiling for a pass whose BeginTiling (in
+`0x824C7868`, gated on the pass's flag 0x400) it had skipped: the counts differed by exactly the skipped calls.
+`runtime/game/hp6/tiling_guard.cpp` skips such an EndTiling (nothing was tiled, nothing to resolve) and logs
+`[d3d] EndTiling with no tiling surface`. No crash in the runs since.
 
-## 4. Renderer: Direct3D's 4x MSAA clear rectangle (yellow, red and white scenes)
+## 6. Renderer: the 3D only in a diagonal band (rectangle lists; fixed)
 
-Symptom: from the first gameplay shot at Little Whinging (~96 s) the picture brightened frame by frame until grass, sky and
-clothes were flat white with yellow and red rims; the Patronus tutorial was almost all white; a jagged line ran along
-the horizon. The swing cutscene and menus were fine.
+Menus and gameplay showed the live 3D only in a diagonal band; the rest was grey, smeared old frames. Two runtime bugs
+left part of the depth and colour from earlier frames uncleared:
+- **Rectangle lists** (primitive 8: three corners, the GPU makes the fourth). The vertex shader assumed the right angle
+  at v0 (`v3 = v1 + v2 - v0`, triangles 012 and 132), as OotP's clears give them (`0,0 w,0 0,h`). HBP's D3D clears and
+  resolves give `0,0 w,0 w,h`, the right angle at v1: the per-frame scene clear (a 4x MSAA rectangle at pitch 320,
+  draw log `surf 05020140`, `prim 8`) drew a parallelogram and left a triangle. `gpu/rect_list.h`: the fourth corner
+  is the right-angle corner (opposite the longest edge) reflected across the diagonal, and the second triangle shares
+  the first one's diagonal (with only the corner fixed, a ">"-shaped triangle stayed). `tests/rect_list_test.cpp`.
+- **The drawn clear's propagation** (`PropagateDrawClear`, OotP §4): an untiled draw's scissor is its whole target
+  (1280x2048), so the clear was propagated as 0,0-1280,2048 and the destination, clipped, got the whole stale 4x image
+  squeezed in. `draw_clear.h` `EdramBounds` cuts it to the pitch's columns and the EDRAM rows after its base, and a
+  clipped destination takes the matching source rectangle.
 
-Cause: the game (Xbox 360 Direct3D) clears its 1280x736 scene (1x, EDRAM pitch 1280, colour at base 0, depth at 736)
-with one draw: a rectangle at **4x MSAA and pitch 640** (640x368 pixels of 2x2 samples: the same EDRAM tiles), no
-blending, depth ALWAYS and written, stencil REPLACE (draw log: `init 00030088 surf 0a020280 bl0 00010001 dctl 00008777`).
-The renderer keeps each EDRAM layout (base, format, pitch) as an image of its own, so the clear filled the pitch-640
-image and never reached the scene's colour and depth. Depth is reversed (GEQUAL): it only grew, moving geometry failed
-the test against old frames and old pixels stayed, and the four additive bloom passes (`bl0 07060101`) added onto them
-every frame, to saturation per channel (blue first: yellow, then green: red, then white).
+Backport candidate: OotP and the NFS 360 ports have the same `v1 + v2 - v0` shader (Xenia handles both orders).
 
-Evidence: no float or 7e3 targets anywhere (every colour target is format 0, 8_8_8_8); the shader constants and the
-colour-grade vertex colours did not change as it brightened; skipping the post draws left trails of earlier frames; and
-a test that also cleared the pitch-1280 colour and depth at that draw gave a normal picture (and the houses on the
-horizon instead of the jagged line).
+## Open
 
-Fix (general, `gpu/draw_clear.h`, `renderer.cpp` `PropagateDrawClear`): a draw that is a clear (rectangle list, pixel
-shader with no texture or kill, no alpha test, unblended full-mask colour, and/or depth ALWAYS + write; stencil when
-ALWAYS + REPLACE with all bits) also fills every other target at the same EDRAM base and format whose tile rows are its
-rows (same tiles per row after MSAA), over the tiles the rectangle covered, by a scaled nearest blit of what it wrote
-(one value: exact). Targets remember the MSAA of their last draw. ProStreet's `ClearOverlappedDepth` covers resolve
-clears at other bases; this covers drawn clears at the same base. Log: `draw clear at base 0 (pitch 640, msaa 2) also
-clears the colour target at pitch 1280 (msaa 0)`. Test: `tests/draw_clear_test.cpp`.
-
-Debugging aids used (not committed): a drawlog line with the pixel shader constants and first vertices, and skipping
-draws by shader hash or blend control. A small standalone translator driver (`shader_translator.cpp` + `xenos/ucode.cpp`)
-turns `NFSMW_DUMP_SHADERS` microcode into GLSL for reading.
-
-## 5. Release kit (the installer DMG)
-
-The first Xbox 360 port on the series' installer model (PORTING_DOCS/release-and-installer.md): the DMG holds no game
-code; the player's Mac recompiles and compiles the game from their own disc.
-
-**Make it:** `scripts/macos/build_deps.sh build/deps` (once: SDL3, Vulkan loader, glslang, SPIRV-Tools, FFmpeg-XMA for
-macOS 15), then `tools/make_dmg.sh` (refuses uncommitted kit sources). It builds:
-- `build/kit-xenonrecomp`: XenonRecomp from `thirdparty/XenonRecomp` with Apple's clang, arm64, macOS 15;
-- `build/kit`: the release build, **Apple's clang from the Command Line Tools** for the runtime and the recompiled code
-  alike (the player's compiler; Homebrew LLVM stays the dev compiler), against `build/deps`;
-- the kit (`tools/kit.py`) in `<Installer>.app/Contents/Resources/kit`: `bin/XenonRecomp`, `recomp/` (the TOMLs,
-  `ppc_context.h`, `ppc.sha256` = the SHA-256 of each of the 173 files XenonRecomp makes from the USA `default.xex`),
-  `include/` (SIMDe and `runtime/cpu`'s three force-includes), `lib/` (the runtime's 99 objects, 5 static libraries
-  with FFmpeg-XMA's, `link.txt`, `cflags.txt`, read from build/kit's Ninja commands), `app/` (make_app.py's bundle of
-  build/kit with `Contents/MacOS/hpootp` taken out: Frameworks, MoltenVK, licences, Info.plist; no icon),
-  `manifest_hp5.inc`; plus `mac/` (import_disc.py, xiso.py, build_game.sh, assemble_app.sh) and the licences;
-- `build/dmg/Harry-Potter-Order-of-the-Phoenix-<version>.dmg` (13 MB) + `.sha256`, then `tests/dmg_no_game_code.sh`.
-
-**Installer flow** (`installer/install.sh`; test switches `HP5_IMPORT_ISO`, `HP5_INSTALL_DIR`, `HP5_NO_UI=1`,
-`HP5_BUILD_JOBS`): CLT check → choose the ISO → `mac/import_disc.py` (xiso.py finds the XGD2 game partition at
-0xFD90000; default.xex first, SHA-256 checked, title ID 45410819 tells "another edition" from "another game"; then the
-manifest's 7 files, hashed while copied; the `.nfsmw-install` marker the game's own installer writes, so
-`FindGameInstall` takes the folder and the in-app installer never runs) → `mac/build_game.sh` (XenonRecomp in a work
-folder laid out like the repo, output checked against `ppc.sha256`; `xargs -P` = performance cores; `libtool -static`
-into `libNfsmwRecompLib.a` as CMake does, so the runtime's functions replace recompiled ones exactly as in the dev
-build; link with link.txt) → `mac/make_icon.sh` (the icon from the game's title image: the XEX2 resource list,
-optional header 0x2FF, names the XDBF; the image is AES-128-CBC with the retail key's session key, `/usr/bin/openssl`
-decrypts it, then basic decompression; XDBF namespace 2, id 0x8000 is a 64x64 PNG; the HP ports' squircle) →
-`mac/assemble_app.sh` (the kit's app + the program + the icon, ad-hoc signed) → `/Applications`.
-
-**Measured** (M1 Pro, 8 performance cores, the ISO in the page cache, another game running): clean install 58-69 s
-(disc import a few seconds, XenonRecomp 4 s, compile of 170 files ~50 s, link 4 s). The program's `__text` is the
-size of build/kit's and has the same symbols. `scripts/macos/check_app.py` on the installed app: PASS (minos 15.0,
-only @rpath and system libraries, codesign strict, no import newer than 15.0). The game itself was first started
-from a kit install for 0.1.0 (section 10).
-
-**Traps found:**
-- Apple's clang passes `-O3` on to the linker: a link without it laid the code out differently and 63 KB larger.
-  link.txt keeps the build's `-O3`.
-- `strip -S` on the runtime's objects changed the linked code's layout; the release build has no debug info and maps
-  its paths to `.`, so the objects go in as built (the DMG test checks for the builder's home path).
-- tools/kit.py's XenonRecomp output was identical, file for file, to the dev tree's (Homebrew-clang XenonRecomp), so
-  `ppc.sha256` holds for both.
-
-**DMG test** (`tests/dmg_no_game_code.sh`): disc names (`*.xex`, `*.big`, `$SystemUpdate`, ...), recompiled-code names,
-the game app's program; `sub_8XXXXXXX` names > 50 in a file (the runtime refers to game functions by address: the most
-in the kit is 1); SHA-256 of the manifest's disc files and of every file in `ppc.sha256`; 1024 64-byte windows of the
-*decrypted* `.text` from `game-hp5/survey/image.bin` (PE in the loaded image: sections by virtual address). Proved to
-fail with a 16 KB slice of `.text` (3 windows), a renamed `ppc_recomp.5.cpp` (325 names, hash) and `ppc_config.h`.
-
-**Self-contained:** `thirdparty/XenonRecomp` (15 MB: hedge-dev's ddd128b + `patches/xenonrecomp/0001-0014` applied,
-submodule sources without tests and docs) and `thirdparty/extract-xiso`; `scripts/setup_tools.sh` copies/builds them
-instead of cloning. Still downloaded at build time (pinned SHA-256, not cloned): FFmpeg 7.1.1 and the Khronos/SDL
-source archives of `build_deps.sh`, and Xenia's instruction tests (dev only, through gh).
-
-## 6. 60 fps (Settings > Display > Gameplay Frame Rate)
-
-Levels and in-engine cutscenes ran at a steady 30.0 fps, menus and VP6 movies at 60. Found statically, then measured.
-
-**The engine's clock** (main thread: `sub_8234F668` loops on `sub_82358FA0`, which calls the scheduler `sub_8236A1D0`):
-- Real time T from GetTickCount (`sub_8258B2C8`: KeTimeStampBundle +16, ms), 48.16 fixed point, gap clamped to 100 ms.
-  Clocks at `0x828E7470`: +0 T, +8 picture clock R, +16 world clock L.
-- **The world steps at a fixed 20 Hz**: when L <= T, L += `[0x828E7468]` = 50 ms (the 20.0 passed to the clock init
-  `sub_8236A0E8`), one step a call, L snapped to T when behind. The listener (`0x82729578`, vtable `0x820CB2B4`) slot 0
-  (`sub_823587D0`) sends iMsgGSCRunningPreTick / GSCRunningTick / GSCRunningPostTick. Every game system takes dt from that
-  step (22 sites: `(int + frac/65536) * 0.001`); game time `[0x828E73EC]` (1/3000 s ticks, `sub_823698E8`) too.
-- **Havok** is stepped once a world step with the same 50 ms: `sub_824176C8` -> hkWorld step `sub_82514078`. The world is
-  made in `sub_82417970` (hkWorldCinfo ctor `sub_826410F8`: tau 0.6, damping 1.0, expectedMinPsiDeltaTime 1/30;
-  setupSolverInfo(6); collision tolerance 0.05). Nothing in it depends on the picture rate.
-- **Pictures**: when R + `[0x828E7460]` <= L, R += that step (pulled up to the step before L when behind), the drawn game
-  time is interpolated between the last two world steps (`sub_82369748`), and slot 1 (`sub_82358B80`) draws and presents
-  (`sub_82359120` -> DoRender -> `sub_824040D0`). Picture step = vblanks-a-picture `[0x827F40FC]` / refresh `[0x8278A318]`
-  (60.0) * 1000 ms.
-
-**The 30 fps lock**: `[0x827F40FC]` = 2 (vsync byte `[0x8274D96E]` = 1), set at boot by `sub_823585F8`. The VP6 movie
-player sets it to 1 (`sub_823781C0`, except movies named `OCC_*`) and puts it back after (`sub_82378780`): that is why
-menus and movies are 60. `sub_824040D0` turns it into D3D's present interval (2 -> TWO, else ONE) with
-SetRenderState_PresentInterval `sub_82594318` (device +13444); D3D's swap scheduler `sub_825A70F8` (called from the
-interrupt path, interval in bits 8-11 of its argument) targets "last flip vblank + interval" and the vblank handler
-`sub_825A6F48` (device +16396 vblank count, swap queue +16420/+16548/+16552) flips. The runtime does not force any pacing:
-`VdSwap` ignores the interval; the guest's own D3D does it on the runtime's 60 Hz vblank interrupts.
-
-**Frame-counted systems checked**: the present counter `[0x8286C8D0]` is only written; the GSC tick counter
-`[0x8286C720]` counts world steps (20 Hz either way); the loading screen skips its first 5 pictures (vtable slot 2:
-83 ms at 60 instead of 167, harmless). The Trinity sequencer syncs cutscenes to audio (`TrinitySequencer::adjustTimeScale`).
-Not checked one by one: what DoRender's handlers do per call (particles, Apt UI) — the measurements below found no change
-in speed.
-
-**Change** (`runtime/game/hp5/frame_time.cpp`, setting `video.gameplay_frame_rate`, `NFSMW_GAMEPLAY_FPS`, default 30):
-- `sub_82594318` hook: interval TWO -> ONE when 60 is chosen;
-- `sub_8236A1D0` wrapper: while `[0x827F40FC]` is 2, the picture step is set to one vblank (computed as the game does,
-  so 30 gives the game's own value bit for bit; logged `[frame time] level pictures every N vblank(s)`). A movie's 1 is
-  left alone. Live: takes effect on the next picture.
-- With Settings > Frame Rate at 30 (guest vblank every other refresh) both hooks also take interval ONE and a two-vblank
-  step: 30 fps with the right picture step (before, the levels would have run at 15).
-- `[perf]` "world:" now counts pictures, those with no world step since the last (1 of 3 at 30, 2 of 3 at 60) and with
-  2+; `FrameClockMs` is R.
-
-**Measured** (save at Grimmauld, `12:START,36:START,40:START,50:DOWN,52:A,56:A,60:A,66-130/3:A`, one dump a second):
-- 30: `[perf] 30.0 fps | world: 120 frames, 40 without a step`; 60: `59.0 fps | 120 frames, 79-80 without a step`
-  through the Grimmauld cutscene and the levitation tutorial (59.0 is the [perf] window; menus show 58.1 in both runs).
-- Game speed: the same scene changes at the same wall time in both runs (fades at 57.1/60.7/89.5 s at 30 against
-  57.3/61.4/89.7 s at 60; the Grimmauld cutscene 26.7 s against 26.2 s, 1 s sampling); the tutorial frames match second by
-  second; a levitated chair moves and lands normally at 60.
-- A first 60 run stopped at the title (Press START): the scripted START taps landed before the title was ready, as
-  happened to the first 30 run (it started a new game instead). Script timing, not the change.
-
-**Not verified** (needs a play-test): lip sync and subtitles against speech at 60, walking feel (the tutorial locks the
-stick to the spell), Apt menus inside levels (pause menu), duels and Havok-heavy scenes, camera smoothness (is every
-object interpolated, or do some move at 20 Hz?).
-
-## 7. Settings overlay audit
-
-Every row of the in-game settings menu (SpeedBreaker's, `runtime/user/settings.cpp` + `runtime/ui/settings_menu.cpp`)
-traced to its consumer and tried in the dev build on 2026-11-26 (MacBook Pro M1 Pro, built-in XDR display, window
-1280x720 points). Each run sets one row by its environment variable in a throwaway HOME; evidence is the presented
-frame (`NFSMW_CHECK_PRESENT_SEC`: after post-processing, unlike `NFSMW_DUMP_FRAMES`), log lines and measurements.
-Menu screen: the main menu (static from ~46 s). 3D scene: the user's Hogwarts save, Gryffindor common room (static
-camera from ~85 s). Evidence (scaled PNGs and the logs of
-each run, named A00-D03 below) stayed in the session's scratch folder: it shows the game, so it is not committed.
-
-**Found first:** the help under the rows printed only the Controls page's descriptions, so no other row explained
-itself. It now shows every row's description (up to three lines) above the state line (ENV, restart, HDR in use).
-
-| Row | Verdict | Evidence |
-|---|---|---|
-| Fullscreen | kept | `SDL_SetWindowFullscreen` from the setting (`presenter.cpp`); the user's screenshots show it working |
-| V-Sync | kept | `[video] present mode FIFO (V-Sync on)` vs `IMMEDIATE (V-Sync off)` (A11); fps unchanged (the guest's vblank paces the game) |
-| Frame Rate | kept | main menu `[perf]` 60.0 at 60 vs 30.0 at 30 throughout (A00 vs A10) |
-| Gameplay Frame Rate | kept | common room `[perf]` 30.0 vs 60.0, `world: 120 frames, 40/80 without a step` (B01 vs B06); the main menu also goes 30 -> 60 (D02); section 6 |
-| Aspect Ratio | **removed** | Fill Screen needs NFS's view hooks (`game::HooksActive()` is false here): on a 16:10 window both choices present the same 16:9 picture with bars, mean abs diff 0.037 = run-to-run noise 0.039 (A08 vs A09, `ev/aspect-1610-fill_vs_169.png`). `FrameRegion` now sizes Auto and the labels for that 16:9 picture |
-| Brightness | kept | main menu mean luma 89.4 / 115.3 / 140.6 at -5 / 0 / +5; tone log `128->95.7 / 126.6 / 154.6` (`ev/brightness-m5_0_p5.png`) |
-| Xbox 360 Display Gamma | kept | Off: no tone pass, luma 115.3 -> 117.5, mean abs diff 2.4 (A03, `ev/display-gamma-on_off.png`). Small: the game's ramp #2 is near identity (64->58, 128->127) |
-| HDR Output | kept | `swapchain: HDR (R16G16B16A16_SFLOAT, extended linear sRGB)`, `EDR headroom 2.64 (peak 2.00x of HDR Strength 2x)` (A12) |
-| HDR Strength | kept | 4x: `EDR headroom 4.70 (peak 4.00x of HDR Strength 4x)` (C03) vs 2.00x |
-| HDR Format | **removed** | Works (`HDR10 ST2084, up to 200 nits`, A14), but on a Mac Auto already picks Extended Linear on an HDR screen and HDR10 is the same picture encoded for macOS to map back into EDR (menu frame: max 1.44x paper white either way) |
-| HDR Paper White | **removed** | HDR10 only (`up to 800 nits` at 400, A15); goes with HDR Format |
-| Anti-Aliasing | kept | `post-processing: no anti-aliasing` (A04); menu mean abs diff 1.2; AA costs 0.83-0.94 ms GPU (`NFSMW_GPU_TIMING`) (`ev/aa-on_off-crop.png`) |
-| Upscaling | kept | logs `upscaling: bilinear / bicubic / FSR 1, 1280x736 -> 2504x1440`; at 1x, edge energy bilinear 25.0, bicubic 26.4, FSR 1 26.2 (`NFSMW_UPSCALE_COMPARE`, C02, `ev/upscaling-1x-*.png`). At Auto (2x) the picture is shrunk and FSR 1 falls back to bicubic (logged) |
-| Sharpening | kept | at 1x bicubic edge energy 26.1 / 26.4 / 27.0 at 0 / 0.3 / 1 (C02); none with bilinear (log) |
-| Anisotropic Filtering | kept | `[renderer] anisotropic filtering: 1x / 4x (Auto) / 16x`; distant floor edge energy 30.4 off vs 32.3 at 4x and 16x (B02, B01, B03, `ev/floor-aniso-off_4x_16x_mipsoff.png`) |
-| Mipmaps | kept | Off: floor edge energy 33.1 vs 32.3 (grain on carpet and tapestry, B04, same PNG) |
-| Internal Resolution | kept | `internal resolution 1x1 (1280x720)` vs `2x2 (2560x1440, auto)`; floor edge energy 25.3 vs 32.3 (B07, `ev/internal-res-1x_vs_auto2x.png`) |
-| Master Volume | kept | `[audio] gain 0.2500 (volume 50%)` (A17): SDL stream gain, volume squared |
-| Mute | kept | from settings.toml: `gain 0.0000 (volume 100%, muted)` (C01). (`NFSMW_MUTE=1` opens no device at all) |
-| Mute in Background | kept | focus lost / gained: `gain 0.0000 (... muted in the background)` then `gain 0.2500` (A17) |
-| Stick Deadzone | kept | virtual pad LX 0.10 -> game 712 at 8%, 0 at 20%; 0.30 -> 7835 / 4095 (C04, C05) |
-| Trigger Deadzone | kept | RT 0.05 -> game 8 at 2%, 0 at 10%; 0.20 -> 47 / 28 (C04, C05) |
-| Vibration | kept | code only: the game calls `XamInputSetState` (2 sites), `hid/input.cpp` passes it on or stops it; no rumble came up in the tested scenes |
-| Controls (24 rows) | kept, reworded | `hid/key_map.h` reads them every frame; NFS wording ("Gas", "Brake and reverse", "Steer") replaced by the Xbox control's name: the game's own button roles weren't confirmed from its data |
-| Asynchronous Shaders | **removed** (stays On) | 0 draws skipped (`[pipelines]` lines) On or Off over 2 min of play with an empty pipeline cache: pipelines are built behind loading screens, where it waits anyway (B01, B05) |
-| Performance Overlay | kept | `ev/perf-overlay-crop.png` (A16) |
-| Save Bug Report | kept | zip with README, system.txt, settings.toml, this session's log, screenshot (D01); home paths written as `~` (paths outside HOME, such as the game folder in a dev run, stay) |
-| Wheel page | **removed** | NFS steering wheel; the page no longer shows |
-| About text | fixed | "Not affiliated with Warner Bros., Electronic Arts or Microsoft" (was "Electronic Arts or Valve") |
-
-Removed rows are hidden and forced to their defaults (`hidden`/`forced` in the table, `tests/settings_offered_test.cpp`),
-so an old settings.toml keeps its values without effect. Every shown row's description ends with "Applies
-immediately." (all are live); the test checks that and that no description keeps NFS wording. Menu after the change:
-`ev/overlay-pages-after.png` (D01), `ev/overlay-final-*.png` (D03).
-
-## 8. Renderer: one-frame vertex explosions (the write watch's open host pages)
-
-Symptom (play-test at 60 fps, 3x): once or twice an hour, for one frame, a character near the camera (Harry) turned into
-huge streaks radiating from one point. The owner's 9-minute recording has one (scanned with ffmpeg at 160x100: one
-frame that differs from both neighbours while they agree, score 23; movie flashes score 2-8).
-
-Cause: the write watch (`kernel/write_watch.cpp`) keeps the GPU's ordering where the guest reuses memory early (fences
-are published when the command processor reaches them, before the Mac GPU has run the draws): pages a recorded draw
-reads are write-protected, and a CPU store waits for that submission. Protection is per host page (16 KB on Apple, four
-guest pages). A store to one guest page whose neighbour still had a pending GPU read **opened the whole host page until
-the next Rearm** (a command-processor submit): the guest's later stores to the neighbour went unseen while the GPU
-still had to read it. OotP's vertex buffers sit next to CPU-written data, so a draw sometimes read half-rewritten
-vertex data.
-
-Evidence (`NFSMW_GUARD_RACE=1`, new: hashes each guest page with a GPU read pending when its host page is opened, and
-again at the Rearm; `NFSMW_GLITCH_WATCH=1`, new: a 32x18 luma grid of every presented frame, logging frames that differ
-from both neighbours). Same save and walk script (common room, 60 fps, 3x, ~18,000 frames):
-- before: 1,579 guest pages changed while their GPU read was still pending (414 frames with vertex data), and 11
-  gameplay glitches (scores 6-47, one or two frames); **every one** within two frames of a vertex race (chance
-  alignment ~1e-8);
-- after: 0 vertex races, 0 gameplay glitches (only the loading-screen flash both runs have), 53.8 fps against 52.7,
-  guard stalls unchanged (0.06 a frame, 0.65 ms).
-
-Fix (`WaitForNeighbours`): before a store opens a host page, it waits for the GPU reads of the page's other guest pages
-(not texture untiles: those are already waited for and compared by the snapshot code; not GPU writes: their rule is
-unchanged); under the lock it checks again (the command processor may have guarded one meanwhile). Each wait is bounded
-like an untile wait (100 ms, at most 4 rounds; the storing thread may hold what the command processor needs before it
-submits), after which the page opens as before. `BeforeHostWrite` (file reads into guest memory) waits the same way.
-`NFSMW_GUARD_NEIGHBOURS=0` restores the old behaviour (A/B). `tests/write_watch_test.cpp` now expects the wait (its
-cases fail with `NFSMW_GUARD_NEIGHBOURS=0`).
-
-Not the cause (checked): `SB_GUEST_TSO` is on for `ppc-hp5`; shader constants (also `LOAD_ALU_CONSTANT`) are copied
-when the command processor reads them; small and dynamic vertex ranges are copied into the ring.
-
-Left: untile reads of textures next to CPU-written data still change while open (~1,000 in the run); the snapshot
-compare marks them and the texture reloads, nothing visible was found.
-
-Why only at 60 fps: the same run at 30 fps with the old behaviour (`NFSMW_GUARD_NEIGHBOURS=0`, ~11,000 frames) had
-vertex races in 4 frames (414 at 60) and no glitch: at 30 the GPU is done long before the guest rewrites the
-neighbouring memory. The bug is older than the 60 fps option (every SpeedBreaker port on Apple has 16 KB pages); 60 fps
-made the window ~100 times more likely.
-
-## 9. Renderer: a line along the top and left at 2x/3x (half-pixel edges)
-
-Symptom: a 1-pixel light line along the top and left edges of black screens (the fade before a load or the pause
-menu) at internal resolution 3x; at 1x none.
-
-Cause: the game draws its full-screen passes (composite, bloom, fades) as quads from Direct3D 9 x/y 0 to the target's
-size, with D3D 9 pixel centres (`PA_SU_VTX_CNTL` pix_center 0; the renderer adds 0.5 to every position). On the
-console's 1x rasteriser column 0's centre lies on the quad's left edge and is drawn. At a scale s the host pixels of
-column 0 whose centres lie left of the guest centre fall outside: one host column at 3x, two host rows at 3.346 (Fill
-Screen's taller y scale). Those pixels kept what was there before, so every pass left the same stale strip, and the
-1x copy of the front buffer showed it too (black frame: row 0 mean 89.9 of 255, row 1 13.4, column 0 40.9; the
-loading picture: row 0 74.5 against row 1 130.8). Not the presenter: the line is already in the guest front buffer
-(`NFSMW_DUMP_FRAMES`). The draw log (now with the viewport, pixel centres and, with `NFSMW_DRAW_LOG_VERTICES=1`, the
-first vertex words) shows the final pass at clip -1..1 through a 640/640, -368/368 viewport: D3D 0..1280 x 0..736.
-
-Fix (`gpu/edge_snap.h`, the vertex shader epilogue): at a scale above 1 with D3D 9 centres, a screen-space vertex
-(w = 1) lying on the target's left or top edge (D3D 0, within 1/16 pixel) moves onto the edge (D3D -0.5), as the 1x
-rasteriser covers that column and row. A quad that already starts at -0.5, 3D vertices and 1x are unchanged; the
-interior's sampling moves by at most half a guest pixel at the very edge. `NFSMW_EDGE_SNAP=0` turns it off. Trap hit on
-the way: a `vec2` after `uint constRing` in the push constants is aligned to 8 bytes (offset 120), not 116 as in the C++
-struct; the first build read garbage and the line stayed. `tests/edge_snap_test.cpp` checks the coverage at 1.5x-4x and
-the declaration.
-
-After (same save and frames): black frame row 0 / column 0 0.0; loading picture row 0 140.3, row 1 141.1, column 0
-116.2, column 1 116.7, at 3x; at 2x row 0 140.4 against row 1 141.2, black frames 0.0.
-
-## 10. Release 0.1.0 (prepared 2026-11-26)
-
-Made as the series' releases are (the porting docs' release checklist), with the SpeedBreaker approach fitted to the
-series' layout:
-
-- **Version:** `VERSION` (0.1.0) is read by `CMakeLists.txt`, `tools/make_dmg.sh` and the kit; CHANGELOG v0.1.0 is the
-  in-game "What's new" note.
-- **Program and icon:** the Mac program is `Contents/MacOS/hpootp`. SpeedBreaker's icon is gone: the installer makes the
-  icon from the title image in the player's own `default.xex` (section 5); the DMG test fails on any `.icns`.
-- **Names:** crash, hang and bug reports, the `[build]` log line and `settings.toml` name the game, "(SpeedBreaker
-  runtime)"; About keeps SpeedBreaker's copyright. Bundle id `io.github.sanyokkua.hp5ootp`, category adventure games.
-- **Removed:** `CMakePresets.json` (Windows), `scripts/bench.sh` (NFS race), `test_suspend.sh` (iOS),
-  `verify_settings.py` (NFS race phases), `survey/region_map.py` (MW PAL), SpeedBreaker's `make_icon.py`/`AppIcon.png`.
-  The runtime's Windows and iOS platform layers stay as SpeedBreaker has them (not built here).
-- **Licences:** NOTICE, THIRD_PARTY_NOTICES.md and `LICENSES/` for everything vendored or shipped (NFSU2Deadware's MIT
-  and extract-xiso's licence added); provenance in `docs/upstream-patches/README.md`. The LGPL parts (FFmpeg-XMA,
-  libmspack) ship as libraries linked on the player's Mac, and `tools/make_source_archive.sh` (run by make_dmg) writes
-  `Harry-Potter-Order-of-the-Phoenix-<version>-third-party-source.tar.xz` to publish next to the DMG, as the
-  SpeedBreaker releases do.
-- **Checks:** `tools/smoke.sh` (new: 60 s, START, F1, three presented frames, the last not black), ctest,
-  `tests/dmg_no_game_code.sh`, `tools/publish_check.sh`, a headless clean install from the mounted DMG in a throwaway HOME
-  (`HP5_NO_UI=1 HP5_IMPORT_ISO=... HP5_INSTALL_DIR=...`), `scripts/macos/check_app.py` on the installed app, then the
-  installed app started from its player folder with a Continue save (results below).
-- **Screenshots** (`docs/screenshots/`): presented frames (`NFSMW_CHECK_PRESENT_SEC`) of scripted dev runs at the default
-  settings in throwaway HOMEs (2560x1440, the 28-px side bars cropped, 1600 wide, `cwebp -q 82`).
-- `swapchain_use_test` is a timing stress test: it can fail under `ctest -j6` or more and passes alone and at `-j3`.
-
-**Results** (M1 Pro, 2026-11-26): DMG 12 MB (+ an 11 MB LGPL source archive); `dmg_no_game_code` PASS (718 files,
-181 known hashes, 1024 code windows; at most 2 `sub_8` names in a file); `publish_check` PASS; `smoke.sh` OK; ctest 81/81
-(at `-j3`). Clean install from the mounted DMG: **57 s** (disc import and check of 4.6 GB, XenonRecomp, 170 files
-compiled with Apple clang 21 at 8 jobs, link, icon); `check_app.py` PASS. **First launch of a kit-built program**
-(the installed app from its player folder, throwaway HOME, the owner's Hogwarts save): title, main menu, Continue, the
-Gryffindor common room, sound on the built-in speakers, 30.0 fps; again with Gameplay Frame Rate 60: 60.0 fps, "world:
-120 frames, 80 without a step"; no crash or hang report in either 150 s run. The owner's DualShock 4 was paired but not
-connected, so the controller path was not exercised by this run (the dev runs had it connected).
-
-## 11. Open
-
-- The later chapters (lessons, Dumbledore's Army, the Ministry) are not played yet.
-- At 60 fps: lip sync, duels, Havok-heavy scenes and camera smoothness unchecked (section 6).
-- Vibration: passed on to the controller, but no tested scene asked for it.
-- The front buffer is 1280x736 and is shown whole (2504x1440 in a 2560x1440 window: 28-px bars at the sides). Check what
-  the console's scaler shows (720 rows cropped or scaled) before calling it right.
-- Backport candidates for the NFS Xbox 360 ports: XenonRecomp 0012-0014, the drawn-clear propagation (section 4), the
-  write watch's neighbouring pages (section 8), the edge snap (section 9).
+- A flat grey triangle at the right edge of the Burrow scene (being checked).
+- `guest_time_test` and `swapchain_use_test` fail now and then under a parallel ctest (timing; they pass alone).
