@@ -134,3 +134,49 @@ Also seen in that log: on a first run (empty shader cache) 149 frames skipped dr
   82`); the settings menu by `NFSMW_UI_KEYS="...:F1,...:Shot"`. Rebuilt DMG: `dmg_no_game_code` PASS, `publish_check`
   PASS (1441 files); clean install from the mounted DMG 95 s (other builds running; 56 s before), the installed app
   from its player folder reached the Hogwarts profile at 30 fps (world 120 frames, 20 without a step) with no report.
+
+## 9. Backports from Deathly Hallows - Part 1 (2026-11-28)
+
+The DH1 port (hp7-dh-part1-x360-port, forked from this repository's 5264234) found runtime-wide bugs. Its commits were
+taken with `git format-patch` (its `docs/PORTING.md`/`CHANGELOG.md` hunks left out) and `git am -3` on a branch
+`dh1-backports`, with their unit tests; every one applied without a conflict. Evidence for each fix is in that
+repository's `docs/PORTING.md` §4-§15.
+
+| DH1 commit | Fix | Here |
+|---|---|---|
+| 1b28dc5 | XenonRecomp: `bdzlr`/`bdnzlr` don't end a function (DH1's patch 0019) | **applied as patch 0016** (numbers here run on from 0015; DH1's 0016-0018 are for DH1's code: DH1 checked HBP's output byte-identical with its 0016, and HBP recompiles with 0 fatal problems and 0 dropped branches without 0017/0018). The same CRT `memset`, see below |
+| b6ffad8 | `NtSuspendThread`/`NtResumeThread` write the previous suspend count; `KeInitializeDpc` | applied (HBP imports both thread calls; it doesn't import `KeInitializeDpc`: compiled, unused) |
+| b54a94a | XNotify listeners are waitable; a wait on a non-waitable handle is logged once | applied. Its `MmQueryStatistics` change **skipped**: HBP doesn't import `MmQueryStatistics`, so its heap sizing can't depend on it |
+| 3e82355 | `XamContentGetCreator`/`GetDeviceState` complete their XOVERLAPPED and return `ERROR_IO_PENDING` | applied (both imported; saving and Continue work before and after) |
+| bf4ede4 | bounded pipeline waits after a loading screen (`gpu/pipeline_wait_budget.h`) | applied |
+| 49b35d8, 9ea94d1, 668b407 | XMA through XAudio's MMIO registers (`cpu/guest_mmio.h`, force-included; the kit ships it) | applied, **not used by HBP**: it drives XMA through the `XMA*` imports (`NFSMW_XMA_STATS`: ~600 enables, 0 register kicks/locks/clears in 335 s) |
+| 61045db | `NFSMW_LOG_PREDICATE`, `NFSMW_TILE_PREDICATE` | applied (logging) |
+| 134744e | tfetch filter overrides (`gpu/texture_filters.h`) | applied; **no HBP shader overrides a filter** (temporary probe, 270 s: 0 draws) |
+| d5eb51a | the front buffer at the display scaler's shape (`gpu/scaler.h`) | applied; **no effect**: HBP never calls `VdInitializeScalerCommandBuffer` in the tested scenes, the 1280x736 buffer is shown as before |
+| f8de0e3 | pixel parameter generation (vPos/face) into `SQ_CONTEXT_MISC`'s register (`gpu/param_gen.h`) | applied; one HBP pixel shader uses it (`ps_71e0f2aafba4652c`, fewer than 2000 draws, in the menus); the menu looks the same in the A/B shots |
+| 3751179, 27ac923 | pipeline warm-up (`pipelines.list`), the pipeline cache loaded on its own thread | applied; **visible on later starts**: second start on the same HOME, Continue into the common room: 0.1.0 skipped 444 draws over 7 frames while pipelines compiled (214 at the common room), now 23 in 1 frame (`[warmup] 117 shaders, 164 pipelines ... compiled in 0.1 s`) |
+| 0059f36, 8fa32f0 | dispatcher: a change wakes only the threads waiting on that object (`kernel/wait_queue.h`, `NFSMW_WAKE_ALL=1` for the old way) | applied (see the 60 fps numbers below) |
+| 87d2702 | skip repeated resolves; resolves that write a page or texture whole | applied; HBP: 0 repeats skipped, 4-13 stores a frame into textures written whole |
+| 66cc5b5 | provisional occlusion END reports (`gpu/zpd_report.h`) | applied; **no effect**: HBP issued no occlusion queries in the tested scenes (`[zpd]` 0 ZPDs) |
+| bdc2866 | a depth-only rectangle clear with alpha test on is a clear (`draw_clear.h`) | applied; **no such clear in HBP** (probe: 0) |
+
+Not taken (DH1 only): the survey/identity/hooks, keyboard layout 988f90e, `XGetGameRegion` a59119e (HBP shows US
+English), the frame-rate and cutscene hooks (b4c1db1, cddf37c, 2b926d0, 9f6f142), XenonRecomp 0016-0018, and patch
+0020 (2e006c0, faster code with a per-game TSO list: a separate step).
+
+**The recompiled `memset` (patch 0016).** HBP's CRT `memset` is `sub_823FEFB0` (no `.pdata`; 517 call sites), the same
+code as DH1's `sub_82355E40`: it ends in `stb; bdzlr; stb; bdzlr; stb; blr`. XenonAnalyse cut it after the first
+`bdzlr` (the rest became two functions of their own, `sub_823FF040`/`sub_823FF048`, called by nothing), so a `memset`
+whose length ends 2 or 3 bytes past a word left the last 1-2 bytes unset. Recompiled with the fix (`tools/XenonRecomp`
+patched and rebuilt; `scripts/setup_tools.sh` only copies `thirdparty/` when `tools/XenonRecomp` is missing): 0 fatal,
+0 errors, 44,918 functions (2 fewer); a function-by-function diff of the generated C shows exactly one changed
+function, `sub_823FEFB0`, now whole, and the two fragments gone. No HBP symptom had been traced to it.
+
+**Checks** (M1 Pro, shared with other agents' builds; load average 6-27 during runs):
+- ctest 94 of 94 at `-j3` (load 9); under load 22 `swapchain_use_test` failed, the known timing flake (it touches
+  nothing changed here); `guest_time_test` failed once under load, passed alone. `tests/run_instr_tests.sh`: 419, 0 failed.
+- A/B against the 0.1.0 tree (built from `main` with its own generated code), Continue from the owner's save into the
+  Gryffindor common room, `NFSMW_CHECK_PRESENT_SEC` frames: the same pictures (menu, the Ron/Hermione cutscene,
+  gameplay). 30 fps: 29.98 vs 30.00 in play. 60 fps, three alternating 160 s pairs, each started at load < 8:
+  0.1.0 55.5 / 57.9 / 56.7, now 57.5 / 57.5 / 60.0 fps in play, fewer hitches (85-461 vs 33-173). Audio alive in every
+  run (no gaps over 50 ms). One run of 335 s at 30 fps: no crash or hang report.
