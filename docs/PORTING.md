@@ -246,3 +246,14 @@ post-processing rows; the left part (Harry's face and the wall) for brightness a
 Hidden already (unchanged): Language, Smooth Motion, Cooler Colors, Shadow Resolution, Aspect Ratio, HDR Format, HDR
 Paper White, Asynchronous Shaders, Screen Resolution (iOS only), the wheel page. Descriptions read against HBP: none
 needed a change. Nothing changed in the code.
+
+## 13. Release 0.1.2 (prepared 2026-11-28)
+
+The DH2 backports and the overlay audit; VERSION 0.1.2, CHANGELOG in player words, README (0a1abf1).
+- `tools/make_dmg.sh` (235 s, under other agents' load): `Harry-Potter-Half-Blood-Prince-0.1.2.dmg`, 12.5 MB, SHA-256 2463dbdb...d18b7b, and the
+  LGPL source archive (11 MB, bb3dee28...1bd7e0). `tests/dmg_no_game_code.sh` PASS (721 files, 320 known hashes,
+  1024 code windows). `tools/publish_check.sh` PASS. ctest: all pass (`guest_time_test`
+  failed once under `-j6` with a load average of ~15 and passes when run alone).
+- Clean install from the mounted DMG in a throwaway HOME (`HP6_NO_UI=1 HP6_IMPORT_ISO=... HP6_INSTALL_DIR=...`):
+  131 s. The installed app from its player folder with `build/play/save`, Continue, 140 s: `[build]` v0.1.2 (0a1abf1), the broom lesson at 30.0 fps, no hang or crash report.
+  Install deleted after. Not pushed, not tagged.
