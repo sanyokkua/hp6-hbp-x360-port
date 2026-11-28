@@ -203,3 +203,46 @@ unfilled (`NFSMW_RESOLVE_UNTOUCHED`): latent here, 0 such pages a frame at 2x (p
 (New Game to the flying lesson) 12.15 -> 12.3 ms, 18 of 64 window pairs faster with it; neutral in the 800+ draw
 windows. The same method on DH2's Gringotts gave its 0.5 ms gain (63 of 67), so it is the game, not the measure.
 Runs: 3 x 230 s and 170 s at 2x/60, no crash, no new log lines; the flying lesson at 150 s looks the same.
+
+## 12. Overlay audit (2026-11-28)
+
+HBP's own audit (until now it reused OotP's, section 0): every row the overlay shows (47: Display 8, Graphics 6, Audio
+3, Input 3, Controls 24, Advanced 3), on the dev build after the DH2 backports (M1 Pro, built-in 120 Hz screen,
+2560x1440 window, throwaway HOME, `build/play/save` copied in; other agents' games ran at the same time, load average
+12-30). Rows were changed live through the overlay (`NFSMW_UI_KEYS`: F1, arrows, E for the next page, Shot) or by
+environment variable at launch. Continue leads to the broom lesson at the Burrow, which keeps flying under the overlay
+(HBP doesn't pause there for the system UI), so picture rows were compared on the game's own pause menu (Start, then
+F1): each change against the shot before it, over the pixels that are identical in all six baseline shots of that
+visit (two baselines: 0.00% differ). The pause menu's right-hand frame (x 2180-2560, 99.9% stable) for the
+post-processing rows; the left part (Harry's face and the wall) for brightness and gamma.
+
+| Row | How verified | Evidence | Verdict |
+|---|---|---|---|
+| Fullscreen | `NFSMW_FULLSCREEN=1` | `screen 1728x1117 (fullscreen)`, swapchain 3456x2104 against 2560x1440 | works |
+| V-Sync | `NFSMW_VSYNC=0` | `present mode IMMEDIATE (V-Sync off)` against `FIFO (V-Sync on)` | works |
+| Frame Rate | `NFSMW_FRAME_RATE` x `NFSMW_GAMEPLAY_FPS`, broom lesson | 30/60: 26-30 fps (held to 30) against 60/60: 28-55. 30/30: 19-27 (the load; never above 30). Auto not provoked | works (caps the rate) |
+| Gameplay Frame Rate | same runs | 60: 28-55 fps (the machine was loaded; above 30 in 13 of 14 windows) against at most 30 at 30 | works; "Needs Frame Rate at 60" is right here |
+| Brightness | live 0 -> +5 -> 0 | tone line `128->154.6` at +5; luma 23.0 -> 42.9 (PSNR 22.0 dB) | works |
+| Xbox 360 Display Gamma | live On -> Off -> On | luma 23.0 -> 27.4 (35.2 dB), `the game's ramp #2` (64->58.3) | works (small, as its help says) |
+| HDR Output | `NFSMW_HDR=1` | `HDR: Auto chose Extended Linear`, `swapchain: HDR (R16G16B16A16_SFLOAT, extended linear sRGB ...)` | works (needs an EDR display with headroom) |
+| HDR Strength | `NFSMW_HDR_STRENGTH=4x` | the display gave `up to 1.00x` headroom in this run: no visible change. Same presenter code as OotP (its section 7: `peak 4.00x of HDR Strength 4x`) | kept, unproven on this screen today |
+| Anti-Aliasing | live Off | 3.10% of the stable pixels change (49.8 dB) | works |
+| Upscaling | live Bilinear | `upscaling: bilinear, 2560x1472 -> 2560x1440`; 7.29% change | works |
+| Sharpening | live 0.30 -> 0.55 | 2.47% change (67.8 dB) | works |
+| Anisotropic Filtering | live Auto -> Off | `[settings] video.anisotropic_filtering Auto -> Off (applied now)`; the pause menu has no surface seen at an angle (0.00% change there) and the broom lesson doesn't stand still | kept; same sampler code as OotP and DH1 (18% / 45% of pixels change there), not isolated in HBP |
+| Mipmaps | live Off, On | `mipmaps off: 343 textures dropped`; 1.30% change | works |
+| Internal Resolution | live Auto -> 1x -> Auto | `2x2 -> 1x1 (1280x720, setting)`, 40.6% change; Auto again: identical to before | works |
+| Master Volume | live 100 -> 95 -> 100 % | `[audio] gain 0.9025 (volume 95%)`, `gain 1.0000` | works |
+| Mute | live On, Off | `gain 0.0000 (volume 100%, muted)`, then `gain 1.0000` | works |
+| Mute in Background | live On, `FocusLost` / `FocusGained` | `gain 0.0000 (... muted in the background)`, `gain 1.0000` on focus | works |
+| Stick Deadzone | `NFSMW_VIRTUAL_PAD`, `NFSMW_INPUT_LOG` | 8%: LX 0.05 -> game 0, 0.20 -> 4273; 25%: 0.20 -> 0, 0.40 -> 6553 | works |
+| Trigger Deadzone | same | 2%: RT 0.01 -> 0, 0.10 -> 21; 15%: 0.10 -> 0, 0.30 -> 45 | works |
+| Vibration | virtual pad in the broom lesson (stick, triggers, A) | On: `rumble: game low 19660, high 65535; Vibration on`, the pad gets `rumble low 19660, high 65535` (4 times); `NFSMW_VIBRATION=0`: `Vibration off (the controller gets 0)`, the pad gets nothing | works; a real pad's motors not tried |
+| Controls (24 rows) | not run live | the key map is generic and unit tested (`key_map_test`, `key_names_test`); scripted key events don't change SDL's keyboard state | kept, not run live |
+| Performance Overlay | live On, menu closed | box top left: fps, frame time, CPU render, GPU, draws | works |
+| Save Bug Report | live | `[bugreport] saved .../hp6-hbp-bug-report-v0.1.1-...zip`: README, system.txt, settings.toml, the log, a screenshot | works |
+| Check for Updates | live (GitHub) | `[update] up to date: running v0.1.1, the latest release is v0.1.1`; dialog "You're up to date (v0.1.1)" | works |
+
+Hidden already (unchanged): Language, Smooth Motion, Cooler Colors, Shadow Resolution, Aspect Ratio, HDR Format, HDR
+Paper White, Asynchronous Shaders, Screen Resolution (iOS only), the wheel page. Descriptions read against HBP: none
+needed a change. Nothing changed in the code.
