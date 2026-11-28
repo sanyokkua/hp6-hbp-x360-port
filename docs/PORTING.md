@@ -180,3 +180,15 @@ function, `sub_823FEFB0`, now whole, and the two fragments gone. No HBP symptom 
   gameplay). 30 fps: 29.98 vs 30.00 in play. 60 fps, three alternating 160 s pairs, each started at load < 8:
   0.1.0 55.5 / 57.9 / 56.7, now 57.5 / 57.5 / 60.0 fps in play, fewer hitches (85-461 vs 33-173). Audio alive in every
   run (no gaps over 50 ms). One run of 335 s at 30 fps: no crash or hang report.
+
+## 10. Release 0.1.1 (prepared 2026-11-28)
+
+The DH1 backports (section 9); VERSION 0.1.1, CHANGELOG in player words (the warm-up is the one visible change), README.
+- `tools/make_dmg.sh` (2 min 26 s): `Harry-Potter-Half-Blood-Prince-0.1.1.dmg`, 12 MB, SHA-256 30c4a867...ff3931, and the
+  LGPL source archive (11 MB, a9f6e0be...79f518); `tests/dmg_no_game_code.sh` PASS (721 files, 320 known hashes, 1024 code
+  windows; at most 2 recompiled names in a file). The kit ships `cpu/guest_mmio.h` (DH1 668b407: the recompiled code
+  force-includes it since the XMA-register fix; a clean install fails without it). `tools/publish_check.sh` PASS (1463 files).
+- Clean install from the mounted DMG in a throwaway HOME (`HP6_NO_UI=1 HP6_IMPORT_ISO=... HP6_INSTALL_DIR=...`): 133 s
+  with other agents' builds running (56-95 s before). The installed app from its player folder with the owner's save,
+  Continue, 125 s: `[build]` v0.1.1 (72e0383), the common-room cutscene at 30.0 fps, no hang or crash report. Install
+  deleted after.
