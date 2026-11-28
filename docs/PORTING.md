@@ -192,3 +192,14 @@ The DH1 backports (section 9); VERSION 0.1.1, CHANGELOG in player words (the war
   with other agents' builds running (56-95 s before). The installed app from its player folder with the owner's save,
   Continue, 125 s: `[build]` v0.1.1 (72e0383), the common-room cutscene at 30.0 fps, no hang or crash report. Install
   deleted after.
+
+## 11. Backports from Deathly Hallows - Part 2 (2026-11-28)
+
+Taken: XAM `XamShowMessageBoxUIEx` / `XamShowKeyboardUI` answered instead of stubs that end the game, and
+`XamUserGetSigninState` signs in user 0 only (HBP imports all three; not called in these runs); the GPU diagnostics
+(`NFSMW_DUMP_SHADERS`, `NFSMW_LOG_PS_TEXTURES`, `NFSMW_GPU_EXP` 32/64/128); untouched pages of a scaled resolve left
+unfilled (`NFSMW_RESOLVE_UNTOUCHED`): latent here, 0 such pages a frame at 2x (paired `NFSMW_AB=8`: no difference,
+12.2 / 12.3 ms). **Not taken: plain vertex shaders** (`NFSMW_VS_PLAIN`, DH2 `a458192`): paired `NFSMW_AB=4` at 2x
+(New Game to the flying lesson) 12.15 -> 12.3 ms, 18 of 64 window pairs faster with it; neutral in the 800+ draw
+windows. The same method on DH2's Gringotts gave its 0.5 ms gain (63 of 67), so it is the game, not the measure.
+Runs: 3 x 230 s and 170 s at 2x/60, no crash, no new log lines; the flying lesson at 150 s looks the same.
