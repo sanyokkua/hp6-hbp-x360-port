@@ -3,6 +3,12 @@
 What changed in each version of the Harry Potter and the Half-Blood Prince port, newest first. The game shows a
 version's entry once, the first time that version starts (it is built into the game).
 
+## v0.1.1
+
+- Fewer objects missing for a moment after a loading screen, from the game's second start on.
+- Updated the port's runtime and translation tools to the latest version (from the Deathly Hallows - Part 1 port) for
+  better stability.
+
 ## v0.1.0
 
 First release: *Harry Potter and the Half-Blood Prince* (USA Xbox 360 disc), built on your Mac from your own disc

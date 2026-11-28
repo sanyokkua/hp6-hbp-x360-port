@@ -3,7 +3,7 @@
 *Harry Potter and the Half-Blood Prince* (EA UK / Electronic Arts, 2009), the Xbox 360 version, ported to run natively
 on Apple Silicon Macs.
 
-**Version 0.1.0** ([Releases](https://github.com/sanyokkua/hp6-hbp-x360-port/releases)). Played from a new game through
+**Version 0.1.1** ([Releases](https://github.com/sanyokkua/hp6-hbp-x360-port/releases)). Played from a new game through
 the logos, the intro movie and cutscenes, the Burrow, the flying tutorial and the garden potions, Diagon Alley, the
 Hogwarts Express and the walk with Luna to Hogwarts, the welcome feast and the castle, with saving and Continue. It runs at the game's own 30 fps or at 60 fps in levels, at up to 3x the console's resolution, with the
 game's own movies, music and speech. It installs the series' way: the installer builds the game on your Mac from your
@@ -250,7 +250,7 @@ flowchart TB
 | `config/hp6/` | XenonRecomp's configuration for this game's `default.xex` (addresses and jump tables only) |
 | `recomp/` | builds the translated code into a library |
 | `thirdparty/` | XenonRecomp (hedge-dev's, with this project's patches applied) and extract-xiso, vendored |
-| `patches/` | the patches on XenonRecomp (`xenonrecomp/`, 0001-0015) and on FFmpeg (`ffmpeg/`) |
+| `patches/` | the patches on XenonRecomp (`xenonrecomp/`, 0001-0016) and on FFmpeg (`ffmpeg/`) |
 | `installer/`, `mac/` | the installer app and the scripts it runs on the player's Mac (disc import and check, build, icon, app) |
 | `tools/` | the installer kit and DMG, the LGPL source archive, the boot check, the publish check |
 | `scripts/` | dependencies, dev runs and screenshots, the recompiler's setup, the Mac app, disassembly |
