@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "hp6",
+  "title": "Harry Potter and the Half-Blood Prince",
+  "disc": "Harry Potter and the Half-Blood Prince (USA; English, French, Spanish)",
+  "prefix": "HP6",
+  "bundle_id": "io.github.sanyokkua.hp6hbp",
+  "category": "public.app-category.games",
+  "ready": true,
+  "xex": {
+    "title_id": "0x454107FA",
+    "sha256": "95adcb795a777baf92bf60eacc70ad2a101d5950da75d5b385aad1d776acd11a",
+    "edition": "USA (English, French, Spanish)",
+    "other_editions": {}
+  },
+  "frameworks": ["libSDL3.0.dylib", "libxma.dylib"],
+  "copy": ["default.xex", "data.big", "data2.big", "movies.big", "music.big", "saves"],
+  "data_files": ["*.big", "*.auto"],
+  "space_needed_mb": 5000
+}

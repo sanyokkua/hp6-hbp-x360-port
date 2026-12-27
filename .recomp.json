@@ -9,12 +9,12 @@
     "sha1": "fee91bc77b349fb5da88fd0fa3ecdf2d8e02b353"
   },
   "project": "Harry Potter Half-Blood Prince for Mac",
-  "status": "playable",
+  "status": "in-progress",
   "targets": [
     "macOS"
   ],
   "toolchain": "Xenonrecomp",
-  "approach": "Static recompilation of the Xbox 360 PowerPC code to C++ (XenonRecomp) on the SpeedBreaker runtime, Vulkan on MoltenVK",
+  "approach": "Static recompilation of the Xbox 360 PowerPC code to C++ (XenonRecomp) on the porting kit's own Xbox 360 runtime, drawn with Metal",
   "maintainers": [
     {
       "name": "sanyokkua",
@@ -27,13 +27,9 @@
       "url": "https://github.com/sanyokkua/hp6-hbp-x360-port/releases"
     },
     {
-      "label": "SpeedBreaker: Carbon",
-      "url": "https://github.com/SpeedBreakerProject/speedbreaker-carbon"
-    },
-    {
       "label": "XenonRecomp",
       "url": "https://github.com/hedge-dev/XenonRecomp"
     }
   ],
-  "notes": "macOS on Apple Silicon, USA disc only. Played about an hour without problems."
+  "notes": "macOS on Apple Silicon, USA disc only. Played from the start into Hogwarts, up to the way to the first Potions lesson; saving and Continue work. The later story is not tested."
 }
